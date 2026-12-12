@@ -205,7 +205,6 @@ margin: 0;
 background: var(--paper);
 color: var(--ink);
 font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-padding-inline: clamp(16px, 4vw, 0px);
 }
 img, svg { max-width: 100%; }
 h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; text-wrap: balance; margin: 0; }
@@ -572,6 +571,34 @@ border: 1px solid var(--border); background: var(--paper); color: var(--ink);
 .lf-status.ok { color: var(--green-ink); }
 .lf-status.err { color: var(--orange-ink); }
 .hp { position: absolute; left: -9999px; }
+/* Ajustes de revisão (dez/2026) */
+section[id] { scroll-margin-top: 84px; }
+.header-ctas .btn { white-space: nowrap; }
+.testimonial-card picture { display: contents; }
+.broker-line { flex-wrap: wrap; row-gap: 4px; }
+.broker-line > span:not(.divider) { white-space: nowrap; }
+.broker-line > span:last-child { white-space: normal; }
+.form-row { row-gap: 0; }
+.foot-legal { padding-bottom: 140px; }
+@media (max-width: 900px) {
+  .header-ctas .btn-cadastro { display: none; }
+}
+@media (max-width: 1000px) {
+  .hero-badges {
+    position: static; width: 100%; height: auto; margin-top: 0;
+    display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 18px;
+  }
+  .hero-badges img { position: static; width: 96px; }
+}
+@media (max-width: 680px) {
+  .ig-float { display: none; }
+  .foot-legal { padding-bottom: 84px; }
+}
+@media (max-width: 640px) {
+  .hero-badges { justify-content: center; }
+  .broker-line { column-gap: 14px; }
+  .broker-line .divider { display: none; }
+}
 </style>
 
 <header class="site">
@@ -607,21 +634,21 @@ border: 1px solid var(--border); background: var(--paper); color: var(--ink);
 <div class="hero-top">
 <div class="hero-copy">
 <div class="eyebrow hero-eyebrow"><span class="dot"></span>Programa Minha Casa Minha Vida</div>
-<h1>Minha Casa Minha Vida em São Paulo: sua parcela própria pode sair <em>mais barata</em> do que o aluguel que você paga hoje.</h1>
-<p class="lead">Apartamentos novos de construtoras parceiras em São Paulo, com entrada facilitada, subsídio do governo e financiamento com condições que o aluguel nunca vai te dar. Simulação gratuita, sem compromisso.</p>
+<h1>Minha Casa Minha Vida em São Paulo: sua parcela pode sair <em>mais barata</em> que o aluguel.</h1>
+<p class="lead">Apartamentos novos de construtoras parceiras, com entrada facilitada, subsídio do governo e financiamento pela Caixa. Simulação gratuita e sem compromisso.</p>
 </div>
 <div class="hero-badges">
 <picture>
 <source type="image/webp" srcset="img/mcmv-logo.webp">
-<img class="badge-mcmv" src="img/mcmv-logo.png" alt="Logotipo do programa Minha Casa Minha Vida" width="540" height="478" loading="lazy">
+<img class="badge-mcmv" src="img/mcmv-logo.png" alt="Logotipo do programa Minha Casa Minha Vida" width="540" height="478" fetchpriority="high">
 </picture>
 <picture>
 <source type="image/webp" srcset="img/casa-paulista-logo.webp">
-<img class="badge-casapaulista" src="img/casa-paulista-logo.png" alt="Logotipo Casa Paulista — Habitação, Urbanismo e Cidadania" width="540" height="342" loading="lazy">
+<img class="badge-casapaulista" src="img/casa-paulista-logo.png" alt="Logotipo Casa Paulista — Habitação, Urbanismo e Cidadania" width="540" height="342">
 </picture>
 <picture>
 <source type="image/webp" srcset="img/financiamento-facilitado-logo.webp">
-<img class="badge-financiamento" src="img/financiamento-facilitado-logo.png" alt="Selo Financiamento Facilitado — Minha Casa Minha Vida" width="540" height="519" loading="lazy">
+<img class="badge-financiamento" src="img/financiamento-facilitado-logo.png" alt="Selo Financiamento Facilitado — Minha Casa Minha Vida" width="540" height="519">
 </picture>
 </div>
 </div>
@@ -651,7 +678,7 @@ Falar no WhatsApp agora
 
 <svg class="skyline" viewBox="0 0 1080 130" preserveAspectRatio="none" role="img" aria-label="Ilustração de linha do céu de São Paulo com trem elevado">
 <rect x="0" y="0" width="1080" height="130" fill="none"/>
-<g fill="#16324D" opacity="0.9">
+<g fill="#2B4C6F" opacity="0.9">
 <rect x="20" y="46" width="46" height="84"/>
 <rect x="76" y="30" width="40" height="100"/>
 <rect x="126" y="58" width="52" height="72"/>
@@ -662,7 +689,7 @@ Falar no WhatsApp agora
 <rect x="958" y="56" width="40" height="74"/>
 <rect x="1008" y="34" width="52" height="96"/>
 </g>
-<g fill="#1C3A57" opacity="0.55">
+<g fill="#3A5D82" opacity="0.6">
 <rect x="300" y="70" width="34" height="60"/>
 <rect x="344" y="86" width="30" height="44"/>
 <rect x="720" y="74" width="34" height="56"/>
@@ -681,23 +708,23 @@ Falar no WhatsApp agora
 <div class="section-head">
 <div class="eyebrow">Por que comprar agora</div>
 <h2>Todo mês que você paga aluguel, esse dinheiro não volta pra você.</h2>
-<p>É dinheiro que sai do seu bolso e vai direto pro bolso do dono do imóvel — e o aluguel só sobe. No Minha Casa Minha Vida, você paga uma parcela e no final o apartamento é seu, podendo sair mais barato do que o aluguel que você já paga hoje.</p>
+<p>No Minha Casa Minha Vida, a parcela pode sair mais barata que o aluguel e, no final, o apartamento é seu.</p>
 </div>
 <div class="why-grid">
 <div class="why-card">
 <div class="mark">É seu</div>
 <h3>Cada parcela é sua, não do dono do aluguel</h3>
-<p>Em vez de pagar o apartamento de outra pessoa, você paga o seu próprio. Cada parcela que você paga é um pedacinho a mais do apartamento que já é seu — e no final, a casa fica no seu nome.</p>
+<p>Em vez de pagar o imóvel de outra pessoa, você paga o seu. Ao final do financiamento, o apartamento fica no seu nome.</p>
 </div>
 <div class="why-card">
 <div class="mark">Ajuda do governo</div>
 <h3>O governo ajuda a pagar uma parte</h3>
-<p>Quem ganha menos recebe uma ajuda do governo e um juro mais baixo pela Caixa. Isso deixa a entrada menor e a parcela de cada mês mais barata.</p>
+<p>Conforme a renda, você recebe subsídio do governo e juros menores pela Caixa. A entrada e a parcela ficam mais baixas.</p>
 </div>
 <div class="why-card">
 <div class="mark">Parcela fixa</div>
 <h3>Sua parcela não sobe do nada, todo ano</h3>
-<p>O aluguel sobe sempre que o contrato vence, muitas vezes sem você esperar. Na parcela do financiamento, as regras já vêm combinadas desde o início — você sabe direitinho quanto vai pagar.</p>
+<p>O aluguel é reajustado a cada renovação. No financiamento, as regras da parcela ficam definidas em contrato desde o início.</p>
 </div>
 <div class="why-card">
 <div class="mark">FGTS</div>
@@ -711,28 +738,28 @@ Falar no WhatsApp agora
 <div class="section-head">
 <div class="eyebrow">Como funciona</div>
 <h2>Da simulação às chaves, em cinco etapas.</h2>
-<p>Atendimento direto com a Apartamentando — sem plantão de vendas, sem fila de atendimento genérico.</p>
+<p>Atendimento direto com a Apartamentando, sem plantão de vendas.</p>
 </div>
 <div class="process-list">
 <div class="process-item">
 <div class="process-num">01</div>
-<div><h3>Simulação no WhatsApp</h3><p>Você informa renda familiar, região de interesse e se pretende usar FGTS. Em minutos você já sabe se está dentro do perfil MCMV.</p></div>
+<div><h3>Simulação no WhatsApp</h3><p>Você informa renda familiar, região e se vai usar FGTS. Em minutos sabe se está no perfil MCMV.</p></div>
 </div>
 <div class="process-item">
 <div class="process-num">02</div>
-<div><h3>Documentação e análise de crédito</h3><p>Encaminhamos a documentação para a Caixa e acompanhamos a análise junto com você, etapa por etapa.</p></div>
+<div><h3>Documentação e análise de crédito</h3><p>Enviamos a documentação para a Caixa e acompanhamos a análise com você.</p></div>
 </div>
 <div class="process-item">
 <div class="process-num">03</div>
-<div><h3>Seleção de empreendimentos aptos</h3><p>Com o crédito pré-aprovado, cruzamos seu perfil com as construtoras parceiras e apresentamos só as opções compatíveis com sua renda e região — sem enrolação.</p></div>
+<div><h3>Seleção de empreendimentos aptos</h3><p>Com o crédito pré-aprovado, apresentamos só as opções das construtoras parceiras compatíveis com sua renda e região.</p></div>
 </div>
 <div class="process-item">
 <div class="process-num">04</div>
-<div><h3>Assinatura do contrato</h3><p>Com o crédito aprovado, você assina diretamente com a construtora — com acompanhamento completo da Apartamentando em cada cláusula.</p></div>
+<div><h3>Assinatura do contrato</h3><p>Você assina diretamente com a construtora, com acompanhamento da Apartamentando em cada cláusula.</p></div>
 </div>
 <div class="process-item">
 <div class="process-num">05</div>
-<div><h3>Chaves na mão</h3><p>Entrega do imóvel e suporte pós-venda para o que precisar depois da mudança.</p></div>
+<div><h3>Chaves na mão</h3><p>Entrega do imóvel e suporte pós-venda depois da mudança.</p></div>
 </div>
 </div>
 </section>
@@ -775,7 +802,7 @@ Falar no WhatsApp agora
 <span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>Grande SP</span>
 <span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>ABCD</span>
 </div>
-<p class="region-note">Atendemos toda a Capital — Zona Leste, Zona Norte, Zona Sul e Zona Oeste — além da Grande São Paulo e do ABCD, com múltiplas construtoras aderentes ao programa. Na Zona Leste, temos opções de apartamentos Minha Casa Minha Vida na Mooca, no Belém, no Tatuapé e na Penha, entre outros bairros bem servidos de metrô e trem. Muitos empreendimentos ficam a poucos minutos de estações de metrô e trem, o que reduz o custo de transporte comparado ao aluguel atual. Envie seu bairro no WhatsApp e confirmamos as opções disponíveis para sua região.</p>
+<p class="region-note">Atendemos toda a Capital, a Grande São Paulo e o ABCD, com várias construtoras do programa. Na Zona Leste há opções na Mooca, no Belém, no Tatuapé e na Penha, entre outros bairros. Muitos empreendimentos ficam a poucos minutos do metrô e do trem. Envie seu bairro no WhatsApp e confirmamos as opções da região.</p>
 </div>
 </div>
 </section>
@@ -784,7 +811,7 @@ Falar no WhatsApp agora
 <div class="section-head">
 <div class="eyebrow">Quem atende você</div>
 <h2>Atendimento humanizado, personalizado com especialista.</h2>
-<p>Você fala direto com um especialista da Apartamentando, sem call center e sem robô — a mesma pessoa te acompanha do começo ao fim. São mais de 10 anos de experiência ajudando famílias a conquistar o apartamento novo pelo programa Minha Casa Minha Vida em São Paulo.</p>
+<p>Um especialista da Apartamentando acompanha você do começo ao fim, sem call center e sem robô. São mais de 10 anos ajudando famílias a comprar pelo Minha Casa Minha Vida em São Paulo.</p>
 </div>
 <div class="cred-row">
 <div class="cred-item"><div class="value mono">10+</div><div class="label">anos em lançamentos residenciais em SP</div></div>
@@ -800,13 +827,13 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 <div class="section-head">
 <div class="eyebrow">Depoimentos reais</div>
 <h2>O que os clientes escrevem pra gente, do jeito que eles escrevem.</h2>
-<p>Sem roteiro e sem texto bonito escrito por nós — são prints reais de conversas no WhatsApp com quem já conquistou o apartamento novo pelo Minha Casa Minha Vida.</p>
+<p>Prints reais de conversas no WhatsApp com clientes que já conquistaram o apartamento, sem roteiro.</p>
 </div>
-<div class="testimonials-carousel" aria-label="Depoimentos de clientes (carrossel automatico)">
+<div class="testimonials-carousel" aria-label="Depoimentos de clientes (carrossel automático)">
 <div class="testimonials-track">
 <div class="testimonial-card">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-selma.jpg" alt="Print de conversa de WhatsApp com a cliente Selma Azevedo agradecendo pela vista do apartamento novo conquistado com a Apartamentando" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-selma.webp"><img class="testimonial-shot" src="img/depoimento-selma.jpg" alt="Print de conversa de WhatsApp com a cliente Selma Azevedo agradecendo pela vista do apartamento novo conquistado com a Apartamentando" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Selma Azevedo</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -814,7 +841,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-amanda.jpg" alt="Print de conversa de WhatsApp com a cliente Amanda Iori elogiando a transparência da Apartamentando na compra do apartamento novo" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-amanda.webp"><img class="testimonial-shot" src="img/depoimento-amanda.jpg" alt="Print de conversa de WhatsApp com a cliente Amanda Iori elogiando a transparência da Apartamentando na compra do apartamento novo" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Amanda Iori</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -822,7 +849,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-lucas-1.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos indicando a Apartamentando para amigos" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-lucas-1.webp"><img class="testimonial-shot" src="img/depoimento-lucas-1.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos indicando a Apartamentando para amigos" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Lucas Santos</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -830,7 +857,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-lucas-2.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos agradecendo por outra indicação que deu certo" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-lucas-2.webp"><img class="testimonial-shot" src="img/depoimento-lucas-2.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos agradecendo por outra indicação que deu certo" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Lucas Santos</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -838,7 +865,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card" aria-hidden="true">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-selma.jpg" alt="Print de conversa de WhatsApp com a cliente Selma Azevedo agradecendo pela vista do apartamento novo conquistado com a Apartamentando" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-selma.webp"><img class="testimonial-shot" src="img/depoimento-selma.jpg" alt="Print de conversa de WhatsApp com a cliente Selma Azevedo agradecendo pela vista do apartamento novo conquistado com a Apartamentando" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Selma Azevedo</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -846,7 +873,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card" aria-hidden="true">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-amanda.jpg" alt="Print de conversa de WhatsApp com a cliente Amanda Iori elogiando a transparência da Apartamentando na compra do apartamento novo" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-amanda.webp"><img class="testimonial-shot" src="img/depoimento-amanda.jpg" alt="Print de conversa de WhatsApp com a cliente Amanda Iori elogiando a transparência da Apartamentando na compra do apartamento novo" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Amanda Iori</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -854,7 +881,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card" aria-hidden="true">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-lucas-1.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos indicando a Apartamentando para amigos" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-lucas-1.webp"><img class="testimonial-shot" src="img/depoimento-lucas-1.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos indicando a Apartamentando para amigos" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Lucas Santos</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -862,7 +889,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 </div>
 <div class="testimonial-card" aria-hidden="true">
 <span class="testimonial-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>WhatsApp</span>
-<img class="testimonial-shot" src="img/depoimento-lucas-2.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos agradecendo por outra indicação que deu certo" loading="lazy">
+<picture><source type="image/webp" srcset="img/depoimento-lucas-2.webp"><img class="testimonial-shot" src="img/depoimento-lucas-2.jpg" alt="Print de conversa de WhatsApp com o cliente Lucas Santos agradecendo por outra indicação que deu certo" loading="lazy"></picture>
 <div class="testimonial-who">
 <div class="testimonial-name">Lucas Santos</div>
 <div class="testimonial-role">Cliente Apartamentando</div>
@@ -875,7 +902,7 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária ind
 <div class="section-head">
 <div class="eyebrow">Nos acompanhe</div>
 <h2>Veja famílias que já conquistaram o apartamento novo.</h2>
-<p>No Instagram da Apartamentando você acompanha bastidores, dúvidas respondidas e histórias reais de quem já fechou negócio pelo Minha Casa Minha Vida.</p>
+<p>Bastidores, dúvidas respondidas e histórias de quem já comprou pelo Minha Casa Minha Vida.</p>
 </div>
 <div class="doc-cta">
 <a class="btn btn-instagram" href="https://instagram.com/apartamentando.sp" target="_blank" rel="noopener" onclick="if(window.fbq){fbq('trackCustom','InstagramClick');}">
@@ -889,7 +916,7 @@ Seguir @apartamentando.sp no Instagram
 <div class="section-head">
 <div class="eyebrow">Documentação</div>
 <h2>O que separar antes de dar entrada na análise.</h2>
-<p>Reunir esses documentos com antecedência acelera a análise de crédito. A lista pode variar conforme o banco e o perfil de renda — a Apartamentando confirma os detalhes na sua simulação.</p>
+<p>Separar os documentos com antecedência agiliza a análise de crédito. A lista pode variar conforme o banco e a renda; confirmamos os detalhes na simulação.</p>
 </div>
 <div class="doc-grid">
 <div class="doc-card">
@@ -918,7 +945,7 @@ Seguir @apartamentando.sp no Instagram
 <a class="btn btn-doc" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20quero%20receber%20a%20lista%20completa%20de%20documentos%20necess%C3%A1rios%20para%20o%20cadastro%20no%20Minha%20Casa%20Minha%20Vida." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">
 Baixar lista completa no WhatsApp
 </a>
-<p>Enviamos a lista em PDF direto no seu WhatsApp, com as observações do seu perfil.</p>
+<p>Enviamos a lista em PDF no seu WhatsApp, com as observações do seu perfil.</p>
 </div>
 </section>
 
@@ -929,41 +956,41 @@ Baixar lista completa no WhatsApp
 </div>
 <div>
 <details class="faq">
-<summary>Preciso ter nome limpo para participar?</summary>
-<p class="a">A análise de crédito é feita pela Caixa e considera seu histórico financeiro. Cada caso é diferente — envie sua situação no WhatsApp que a nossa equipe avalia se vale a pena seguir com a simulação.</p>
+<summary>Preciso ter nome limpo para participar?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">A Caixa faz a análise de crédito e considera seu histórico financeiro. Cada caso é diferente: envie sua situação no WhatsApp e avaliamos se vale seguir com a simulação.</p>
 </details>
 <details class="faq">
-<summary>Posso usar o FGTS na compra?</summary>
-<p class="a">Sim. O dinheiro do FGTS costuma poder ser usado para ajudar na entrada ou para diminuir o valor que você vai financiar, dependendo de quanto tempo você trabalhou com carteira assinada.</p>
+<summary>Posso usar o FGTS na compra?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Sim. O FGTS pode ser usado na entrada ou para reduzir o valor financiado, conforme o tempo de carteira assinada.</p>
 </details>
 <details class="faq">
-<summary>Funciona para autônomos e MEI?</summary>
-<p class="a">Sim, com comprovação de renda por declaração de imposto de renda ou extrato bancário, seguindo as regras da análise de crédito da Caixa.</p>
+<summary>Funciona para autônomos e MEI?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Sim, com comprovação de renda por declaração de Imposto de Renda ou extrato bancário, conforme as regras da Caixa.</p>
 </details>
 <details class="faq">
-<summary>Quanto tempo demora do primeiro contato até as chaves?</summary>
-<p class="a">Varia por empreendimento e pelo andamento da análise de crédito. Nossa equipe te dá um prazo realista assim que sua documentação entrar em análise.</p>
+<summary>Quanto tempo demora do primeiro contato até as chaves?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Varia conforme o empreendimento e a análise de crédito. Informamos um prazo realista assim que sua documentação entra em análise.</p>
 </details>
 <details class="faq">
-<summary>Tem algum custo para falar com a Apartamentando?</summary>
-<p class="a">Não. A simulação e o acompanhamento são gratuitos — a remuneração da imobiliária vem da construtora na venda, sem custo adicional para você.</p>
+<summary>Tem algum custo para falar com a Apartamentando?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Não. A simulação e o acompanhamento são gratuitos. A imobiliária é remunerada pela construtora na venda, sem custo adicional para você.</p>
 </details>
 <details class="faq">
-<summary>Tem apartamento Minha Casa Minha Vida na Mooca?</summary>
-<p class="a">Sim. Temos empreendimentos aptos ao Minha Casa Minha Vida na Mooca e no entorno, perto do comércio da Rua da Mooca e com boa proximidade de estações de trem. Envie seu perfil no WhatsApp que confirmamos as opções disponíveis no bairro.</p>
+<summary>Tem apartamento Minha Casa Minha Vida na Mooca?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Sim. Há empreendimentos do programa na Mooca e no entorno, perto do comércio da Rua da Mooca e de estações de trem. Envie seu perfil no WhatsApp para ver as opções do bairro.</p>
 </details>
 <details class="faq">
-<summary>Tem apartamento Minha Casa Minha Vida no Belém?</summary>
-<p class="a">Sim. O Belém também tem opções dentro do programa, com fácil acesso à Zona Leste e Centro pela estação de metrô Belém. Fale com a gente no WhatsApp para ver os empreendimentos disponíveis na região.</p>
+<summary>Tem apartamento Minha Casa Minha Vida no Belém?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Sim. O Belém tem opções do programa, com acesso fácil à Zona Leste e ao Centro pela estação Belém do metrô. Fale no WhatsApp para ver os empreendimentos disponíveis.</p>
 </details>
 </div>
 </section>
 
 <section class="wrap" id="cadastro">
 <div class="section-head">
-<div class="eyebrow">Prefere nao usar o WhatsApp agora</div>
+<div class="eyebrow">Prefere não usar o WhatsApp agora?</div>
 <h2>Deixe seus dados que a gente te chama.</h2>
-<p>Preencha o formulario abaixo e nossa equipe entra em contato para iniciar sua simulacao do Minha Casa Minha Vida.</p>
+<p>Preencha o formulário e nossa equipe entra em contato para iniciar sua simulação.</p>
 </div>
 <div class="lead-form-card">
 <form id="lead-form">
@@ -985,7 +1012,7 @@ Baixar lista completa no WhatsApp
 <div class="form-row">
 <div class="form-field">
 <label for="lf-bairro">Bairro de interesse (opcional)</label>
-<input type="text" id="lf-bairro" name="Bairro de interesse" placeholder="Ex: Mooca, Belem...">
+<input type="text" id="lf-bairro" name="Bairro de interesse" placeholder="Ex.: Mooca, Belém">
 </div>
 </div>
 <div class="form-field">
@@ -1077,29 +1104,12 @@ body: msg
 }
 window.aptoPushNotify = pushNotify;
 
-/* ===== Notificacao por e-mail para cliques no WhatsApp (reaproveita o Web3Forms) ===== */
-function emailNotify(assunto, detalhes){
-try{
-var fd = new FormData();
-fd.append('access_key', '66225226-3afb-48a6-94f5-dfd1630307dc');
-fd.append('subject', assunto);
-fd.append('from_name', 'Site Apartamentando');
-fd.append('Detalhes', detalhes);
-fetch('https://api.web3forms.com/submit', {
-method: 'POST',
-headers: { 'Accept': 'application/json' },
-body: fd
-});
-}catch(e){}
-}
-
 /* ===== Clique em qualquer link do WhatsApp do site ===== */
 document.addEventListener('click', function(e){
 var a = e.target.closest('a[href*="wa.me"]');
 if (!a) return;
 var origem = window.__aptoOrigem || 'origem indisponivel';
 pushNotify('Clique no WhatsApp - Apartamentando', 'Alguem clicou em um botao do WhatsApp no site. Origem: ' + origem);
-emailNotify('Clique no WhatsApp - Site Apartamentando', 'Pagina: ' + window.location.pathname + ' | Origem: ' + origem);
 }, true);
 
 /* ===== Formulario de cadastro (Web3Forms) ===== */
@@ -1120,16 +1130,16 @@ body: formData
 if (data.success) {
 statusEl.textContent = 'Recebemos seus dados! Em breve entramos em contato.';
 statusEl.className = 'lf-status ok';
-pushNotify('Novo lead no site - Apartamentando', 'Nome: ' + formData.get('Nome') + ' | WhatsApp: ' + formData.get('WhatsApp') + ' | Origem: ' + (window.__aptoOrigem || ''));
+pushNotify('Novo lead no site - Apartamentando', 'Novo cadastro pelo formulário do site. Os dados estão no seu e-mail. Origem: ' + (window.__aptoOrigem || ''));
 form.reset();
 if (window.fbq) { fbq('track','Lead'); }
 if (window.gtag) { gtag('event','conversion',{'send_to':'AW-18561878069/HMZzCNjsiLQdELWQ_5JF'}); }
 } else {
-statusEl.textContent = 'Nao foi possivel enviar agora. Tente novamente ou fale pelo WhatsApp.';
+statusEl.textContent = 'Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.';
 statusEl.className = 'lf-status err';
 }
 }).catch(function(){
-statusEl.textContent = 'Nao foi possivel enviar agora. Tente novamente ou fale pelo WhatsApp.';
+statusEl.textContent = 'Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.';
 statusEl.className = 'lf-status err';
 });
 });
