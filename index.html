@@ -31,7 +31,7 @@ src="https://www.facebook.com/tr?id=1905313824183646&ev=PageView&noscript=1"
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Minha Casa Minha Vida em São Paulo | Apartamentando</title>
-<meta name="description" content="Apartamentos novos pelo Minha Casa Minha Vida em São Paulo, Grande SP e ABCD. Entrada a partir de R$500, simulação grátis e atendimento direto no WhatsApp.">
+<meta name="description" content="Apartamentos novos pelo Minha Casa Minha Vida em São Paulo, Grande SP e ABCD. Simulação gratuita e atendimento direto no WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="Nmb_r-2JcDXthImv2Vbv00AY8irDuXBCTHRwOL0npx8" />
 <link rel="canonical" href="https://www.apartamentando.com.br/">
@@ -42,7 +42,7 @@ src="https://www.facebook.com/tr?id=1905313824183646&ev=PageView&noscript=1"
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Apartamentando">
 <meta property="og:title" content="Minha Casa Minha Vida em São Paulo | Apartamentando">
-<meta property="og:description" content="Apartamentos novos pelo Minha Casa Minha Vida em São Paulo, Grande SP e ABCD. Entrada a partir de R$500, simulação grátis e atendimento direto no WhatsApp.">
+<meta property="og:description" content="Apartamentos novos pelo Minha Casa Minha Vida em São Paulo, Grande SP e ABCD. Simulação gratuita e atendimento direto no WhatsApp.">
 <meta property="og:url" content="https://www.apartamentando.com.br/">
 <meta property="og:image" content="https://www.apartamentando.com.br/img/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -51,7 +51,7 @@ src="https://www.facebook.com/tr?id=1905313824183646&ev=PageView&noscript=1"
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Minha Casa Minha Vida em São Paulo | Apartamentando">
-<meta name="twitter:description" content="Apartamentos novos pelo Minha Casa Minha Vida em São Paulo, Grande SP e ABCD. Entrada a partir de R$500, simulação grátis no WhatsApp.">
+<meta name="twitter:description" content="Apartamentos novos pelo Minha Casa Minha Vida em São Paulo, Grande SP e ABCD. Simulação gratuita no WhatsApp.">
 <meta name="twitter:image" content="https://www.apartamentando.com.br/img/og-image.png">
 
 <!-- Favicons -->
@@ -600,6 +600,24 @@ section[id] { scroll-margin-top: 84px; }
   .broker-line { column-gap: 14px; }
   .broker-line .divider { display: none; }
 }
+/* Campanha MCMV (dez/2026) */
+.hero-actions { align-items: center; }
+.hero-actions .btn-cta { flex: 0 1 auto; padding: 14px 28px; font-size: 16px; }
+.hero-link { color: var(--on-navy); font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,0.4); padding: 10px 4px; }
+.hero-link:hover { text-decoration-color: var(--gold); }
+.wa-float { transition: opacity .2s ease, transform .2s ease; }
+.wa-float.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
+@media (max-width: 640px) {
+  .hero-actions { flex-wrap: wrap; gap: 6px 14px; }
+  .hero-actions .btn-cta { flex: 1 1 100%; justify-content: center; }
+  .hero-link { margin-inline: auto; }
+  .hero-badges img { width: 84px; }
+}
+@media (max-width: 560px) {
+  .wa-float { right: 12px; bottom: 12px; width: 52px; height: 52px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .wa-float svg { width: 24px; height: 24px; }
+  .foot-legal { padding-bottom: 84px; }
+}
 </style>
 
 <header class="site">
@@ -609,15 +627,12 @@ section[id] { scroll-margin-top: 84px; }
 <a class="header-ig" href="https://instagram.com/apartamentando.sp" target="_blank" rel="noopener" aria-label="Instagram da Apartamentando" onclick="if(window.fbq){fbq('trackCustom','InstagramClick');}">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
 </a>
-<a class="btn btn-cadastro" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20quero%20me%20cadastrar%20no%20Minha%20Casa%20Minha%20Vida%20com%20a%20Apartamentando." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Cadastre-se no MCMV</a>
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Simular no WhatsApp</a>
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Simular no WhatsApp</a>
 <div class="menu-wrap">
 <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-menu">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
 </button>
 <nav class="site-menu" id="site-menu" hidden>
-  <a class="site-menu-mobile-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20quero%20me%20cadastrar%20no%20Minha%20Casa%20Minha%20Vida%20com%20a%20Apartamentando." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Cadastre-se no MCMV</a>
-  <a class="site-menu-mobile-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Simular no WhatsApp</a>
 <a href="#como-funciona">Como funciona</a>
 <a href="#regioes">Regiões</a>
 <a href="#documentacao">Documentação</a>
@@ -635,8 +650,8 @@ section[id] { scroll-margin-top: 84px; }
 <div class="hero-top">
 <div class="hero-copy">
 <div class="eyebrow hero-eyebrow"><span class="dot"></span>Programa Minha Casa Minha Vida</div>
-<h1>Minha Casa Minha Vida em São Paulo: sua parcela pode sair <em>mais barata</em> que o aluguel.</h1>
-<p class="lead">Apartamentos novos de construtoras parceiras, com entrada facilitada, subsídio do governo e financiamento pela Caixa. Simulação gratuita e sem compromisso.</p>
+<h1>Seu <em>primeiro apartamento</em> pelo Minha Casa Minha Vida em São Paulo</h1>
+<p class="lead">A Apartamentando te ajuda a entender seu perfil e encontrar opções em São Paulo, Grande SP e ABCD. Faça uma simulação gratuita pelo WhatsApp.</p>
 </div>
 <div class="hero-badges">
 <picture>
@@ -655,18 +670,15 @@ section[id] { scroll-margin-top: 84px; }
 </div>
 
 <div class="hero-actions">
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">
-Falar no WhatsApp agora
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">
+Simular no WhatsApp
 </a>
-<a class="btn btn-cadastro" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20quero%20me%20cadastrar%20no%20Minha%20Casa%20Minha%20Vida%20com%20a%20Apartamentando." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Cadastre-se no MCMV</a>
-<a class="btn btn-ghost-navy" href="#como-funciona">Ver como funciona</a>
+<a class="hero-link" href="#como-funciona">Ver como funciona</a>
 </div>
 
 <div class="stat-strip">
-<div class="stat-cell"><span class="label">ENTRADA A PARTIR DE</span><span class="value mono">R$ 500</span></div>
 <div class="stat-cell"><span class="label">RENDA FAMILIAR (ATÉ 3 PESSOAS) A PARTIR DE</span><span class="value mono">R$ 3.500</span></div>
 <div class="stat-cell"><span class="label">DORMITÓRIOS</span><span class="value">1, 2 e 3</span></div>
-<div class="stat-cell"><span class="label">PARCELA</span><span class="value">Menor que aluguel</span></div>
 </div>
 
 <div class="broker-line">
@@ -709,7 +721,7 @@ Falar no WhatsApp agora
 <div class="section-head">
 <div class="eyebrow">Por que comprar agora</div>
 <h2>Todo mês que você paga aluguel, esse dinheiro não volta pra você.</h2>
-<p>No Minha Casa Minha Vida, a parcela pode sair mais barata que o aluguel e, no final, o apartamento é seu.</p>
+<p>No Minha Casa Minha Vida, você paga o seu próprio apartamento. Conforme a renda, o subsídio e o imóvel escolhido, a parcela pode ficar próxima ou abaixo de um aluguel; o valor exato sai da simulação e da análise de crédito da Caixa.</p>
 </div>
 <div class="why-grid">
 <div class="why-card">
@@ -723,9 +735,9 @@ Falar no WhatsApp agora
 <p>Conforme a renda, você recebe subsídio do governo e juros menores pela Caixa. A entrada e a parcela ficam mais baixas.</p>
 </div>
 <div class="why-card">
-<div class="mark">Parcela fixa</div>
-<h3>Sua parcela não sobe do nada, todo ano</h3>
-<p>O aluguel é reajustado a cada renovação. No financiamento, as regras da parcela ficam definidas em contrato desde o início.</p>
+<div class="mark">Regras em contrato</div>
+<h3>Você sabe desde o início como a parcela é calculada</h3>
+<p>O aluguel é reajustado a cada renovação. No financiamento, o valor da parcela e a forma de correção ficam definidos no contrato de financiamento.</p>
 </div>
 <div class="why-card">
 <div class="mark">FGTS</div>
@@ -1033,7 +1045,7 @@ Baixar lista completa no WhatsApp
 <h2>Descubra em uma conversa se você já se encaixa no Minha Casa Minha Vida.</h2>
 <p>Cinco minutos no WhatsApp para saber sua faixa, sua região e as opções disponíveis para o seu perfil.</p>
 </div>
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Fazer minha simulação</a>
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Fazer minha simulação</a>
 </div>
 </section>
 </main>
@@ -1062,7 +1074,7 @@ Apartamentando atua como consultoria imobiliária independente e não é o agent
 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
 Instagram
 </a>
-<a class="wa-float" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+<a class="wa-float" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Apartamentando%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o%20do%20Minha%20Casa%20Minha%20Vida." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="#08240F"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.9 9.9 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.13-2.9-7C17.18 3.03 14.69 2 12.04 2zm0 18.15h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.22 8.22 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.42 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.99-1.22-.73-.66-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14-.01-.31-.01-.47-.01a.9.9 0 0 0-.66.31c-.23.24-.86.85-.86 2.08s.89 2.41 1.01 2.58c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.19.21-.58.21-1.08.14-1.19-.06-.11-.23-.18-.48-.3z"/></svg>
 WhatsApp
 </a>
@@ -1107,13 +1119,60 @@ body: msg
 }
 window.aptoPushNotify = pushNotify;
 
+/* ===== Mensagem da simulacao conforme a origem (utm_source) ===== */
+var ORIGEM_MSG = { chatgpt: 'Vim pelo ChatGPT.', meta: 'Vim pelo Instagram/Facebook.' };
+function origemConhecida(){
+try{
+var raw = (new URLSearchParams(window.location.search).get('utm_source') || '').trim().toLowerCase();
+var key = '';
+if (raw === 'chatgpt' || raw === 'chatgpt.com') key = 'chatgpt';
+else if (raw === 'meta') key = 'meta';
+if (raw) { sessionStorage.setItem('apto_origem_key', key); }
+else { key = sessionStorage.getItem('apto_origem_key') || ''; }
+return ORIGEM_MSG[key] ? key : '';
+}catch(e){ return ''; }
+}
+var aptoOrigemKey = origemConhecida();
+window.__aptoOrigemKey = aptoOrigemKey;
+if (aptoOrigemKey) {
+document.querySelectorAll('a[data-wa-sim]').forEach(function(a){
+try{
+var u = new URL(a.getAttribute('href'));
+var t = u.searchParams.get('text') || '';
+a.setAttribute('href', u.origin + u.pathname + '?text=' + encodeURIComponent(t + ' ' + ORIGEM_MSG[aptoOrigemKey]));
+}catch(e){}
+});
+}
+
 /* ===== Clique em qualquer link do WhatsApp do site ===== */
 document.addEventListener('click', function(e){
 var a = e.target.closest('a[href*="wa.me"]');
 if (!a) return;
 var origem = window.__aptoOrigem || 'origem indisponivel';
 pushNotify('Clique no WhatsApp - Apartamentando', 'Alguem clicou em um botao do WhatsApp no site. Origem: ' + origem);
+if (a.hasAttribute('data-wa-sim')) {
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({ event: 'simular_whatsapp_click', origem_campanha: window.__aptoOrigemKey || 'padrao', origem_lead: origem });
+}
 }, true);
+
+
+/* ===== Botao flutuante: some na primeira dobra, no formulario e no rodape ===== */
+(function(){
+var fl = document.querySelector('.wa-float');
+if (!fl || !('IntersectionObserver' in window)) return;
+var alvos = [document.querySelector('.hero-actions'), document.getElementById('cadastro'), document.querySelector('footer')].filter(Boolean);
+var vis = new Set();
+var focoNoForm = false;
+function atualiza(){ fl.classList.toggle('is-hidden', vis.size > 0 || focoNoForm); }
+var obs = new IntersectionObserver(function(entries){
+entries.forEach(function(en){ if (en.isIntersecting) vis.add(en.target); else vis.delete(en.target); });
+atualiza();
+});
+alvos.forEach(function(el){ obs.observe(el); });
+document.addEventListener('focusin', function(e){ if (e.target.closest && e.target.closest('form')) { focoNoForm = true; atualiza(); } });
+document.addEventListener('focusout', function(e){ if (e.target.closest && e.target.closest('form')) { focoNoForm = false; atualiza(); } });
+})();
 
 /* ===== Formulario de cadastro (Web3Forms) ===== */
 var form = document.getElementById('lead-form');
