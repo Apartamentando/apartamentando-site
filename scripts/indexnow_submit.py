@@ -70,6 +70,21 @@ IGNORED_FILENAMES = {
 # git diff --name-status: A=added C=copied D=deleted M=modified R=renamed
 DIFF_FILTER = "ACDMR"
 
+# Aceita um SHA git completo ou abreviado (>=7 chars) ou o literal "HEAD".
+# Usado para validar --base/--head antes de repassa-los ao git, em linha com as
+# boas praticas de seguranca do GitHub Actions (nunca confiar cegamente em valor
+# dinamico vindo de fora, mesmo que aqui o subprocess ja use argv - nao shell -
+# entao nao ha risco de injecao de shell, so de referencias ambiguas/invalidas).
+REV_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+
+
+def validate_rev(value: str, label: str) -> str:
+    if value == "HEAD":
+        return value
+    if not REV_RE.match(value):
+        raise ValueError(f"{label} nao parece um SHA git valido: {value!r}")
+    return value
+
 
 def log(msg: str) -> None:
     print(f"[indexnow] {msg}", flush=True)
@@ -136,13 +151,25 @@ def discover_key(explicit_key: str | None) -> tuple[str, Path]:
     return path.stem, path
 
 
-def parse_sitemap_text(xml_text: str) -> list[str]:
+def parse_sitemap_text(xml_text: str, *, strict: bool = False) -> list[str]:
+    """Faz o parse de um sitemap.xml. Por padrao (strict=False, usado para o
+    sitemap HISTORICO de um commit base) um XML ausente/invalido so resulta em
+    lista vazia - aceitavel, pois so estamos comparando um estado passado.
+    Com strict=True (usado para o sitemap ATUAL, que decide o que de fato sera
+    enviado em modo 'all') um XML malformado levanta excecao em vez de ser
+    silenciosamente tratado como 'sitemap vazio' - isso evita que um sitemap
+    corrompido resulte em 'nothing_to_notify' e avance o marcador escondendo o
+    problema."""
     if not xml_text or not xml_text.strip():
+        if strict:
+            raise ValueError("sitemap.xml esta vazio.")
         return []
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     try:
         root = ElementTree.fromstring(xml_text)
-    except ElementTree.ParseError:
+    except ElementTree.ParseError as exc:
+        if strict:
+            raise ValueError(f"sitemap.xml malformado: {exc}") from exc
         return []
     return [
         loc.text.strip()
@@ -151,10 +178,12 @@ def parse_sitemap_text(xml_text: str) -> list[str]:
     ]
 
 
-def read_sitemap_urls() -> list[str]:
+def read_sitemap_urls(*, strict: bool = False) -> list[str]:
     if not SITEMAP_PATH.exists():
+        if strict:
+            raise FileNotFoundError("sitemap.xml nao encontrado na raiz do site.")
         return []
-    return parse_sitemap_text(SITEMAP_PATH.read_text(encoding="utf-8"))
+    return parse_sitemap_text(SITEMAP_PATH.read_text(encoding="utf-8"), strict=strict)
 
 
 def git_show(ref: str, repo_path: str) -> str | None:
@@ -308,6 +337,9 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
+        args.head = validate_rev(args.head, "--head")
+        if args.base:
+            args.base = validate_rev(args.base, "--base")
         host = read_host()
         key, key_path = discover_key(args.key)
     except Exception as exc:  # noqa: BLE001
@@ -317,7 +349,23 @@ def main() -> int:
     key_location = f"https://{host}/{key_path.name}"
 
     if args.mode == "all":
-        urls = sorted(only_host_urls(read_sitemap_urls(), host))
+        try:
+            urls_set = set(only_host_urls(read_sitemap_urls(strict=True), host))
+        except Exception as exc:  # noqa: BLE001
+            log(f"ERRO: sitemap.xml invalido, abortando sem avancar o marcador: {exc}")
+            return finish("config_error", args.strict, hard_error=True)
+        if args.base:
+            # Mesmo em envio completo, se ha um commit base conhecido (marcador
+            # anterior ou valor informado manualmente), tambem calculamos o que
+            # foi removido/renomeado desde entao - senao um reenvio completo
+            # (que so reflete o sitemap ATUAL) perderia para sempre o aviso de
+            # URLs excluidas que ainda nao tinham sido notificadas.
+            try:
+                urls_set |= set(changed_urls(host, args.base, args.head))
+            except Exception as exc:  # noqa: BLE001
+                log(f"ERRO ao calcular URLs removidas/renomeadas desde {args.base}: {exc}")
+                return finish("config_error", args.strict, hard_error=True)
+        urls = sorted(urls_set)
     else:
         if not args.base:
             log("ERRO: --base e obrigatorio no modo 'changed'.")
