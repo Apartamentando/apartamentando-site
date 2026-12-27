@@ -1,0 +1,292 @@
+name: IndexNow
+
+# Notifica o IndexNow (Bing, Yandex, Seznam, Naver e demais motores que
+# suportam o protocolo) sobre paginas HTML novas, alteradas, removidas ou
+# renomeadas, e sobre URLs que entraram/sairam do sitemap.xml.
+#
+# Disparo automatico: so depois que o deploy do GitHub Pages ("pages build and
+# deployment" - nome confirmado na run real deste repositorio, ver nota no job)
+# TERMINA COM SUCESSO, na branch main, neste MESMO repositorio (workflow_run).
+# Isso garante que a notificacao ao IndexNow so acontece quando a versao
+# correspondente ja esta de fato no ar - nunca antes, nunca se o deploy falhar,
+# e nunca a partir de um workflow_run de um fork ou de outra branch. Este
+# workflow nao modifica nem depende da configuracao de hospedagem do GitHub
+# Pages, so observa a conclusao dela.
+#
+# Disparo manual: workflow_dispatch - so pode ser executado a partir da propria
+# branch main. O HEAD usado NUNCA e "o topo atual da main" (que pode estar a
+# frente do que o GitHub Pages ja publicou de fato, ou corresponder a um deploy
+# que falhou) - e sempre o commit do ULTIMO DEPLOY BEM-SUCEDIDO do GitHub Pages
+# (consultado via API de Deployments, environment "github-pages"). Se head_sha
+# for informado manualmente, e exigido que seja EXATAMENTE esse mesmo commit
+# publicado (alem de SHA completo valido, existente, e ancestral de main) -
+# nunca se aceita um valor arbitrario, mesmo que pareca valido. base_sha segue
+# validado (formato, existencia, ancestralidade com main) mas nao precisa ser
+# um commit publicado, ja que so serve de referencia para o diff/recuperacao.
+#
+# Recuperacao de falhas: o workflow mantem uma tag git "indexnow-last-notified"
+# apontando para o ultimo commit efetivamente notificado com sucesso.
+# - Essa tag so avanca quando o script termina em status "sent" ou
+#   "nothing_to_notify" (nunca em erro de configuracao, sitemap invalido, chave
+#   inacessivel, erro HTTP ou falha de rede) - entao a PROXIMA execucao
+#   bem-sucedida (automatica, no proximo deploy, ou manual) automaticamente
+#   cobre o intervalo que faltou, sem exigir edicao manual do conteudo do repo.
+# - Antes de mover a tag, confirmamos que o novo commit e descendente do commit
+#   atualmente marcado, para que uma execucao atrasada/fora de ordem nunca faca
+#   a tag RETROCEDER.
+# - Quando ainda nao existe marcador (primeiro envio), ou quando um envio
+#   completo manual e feito com um marcador anterior conhecido, o script
+#   tambem calcula e inclui URLs removidas/renomeadas desde esse marcador -
+#   um reenvio completo do sitemap nunca descarta silenciosamente uma
+#   notificacao de remocao ainda pendente.
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "'all' = sitemap inteiro (envio inicial / recuperacao ampla). 'changed' = so o que mudou desde a ultima notificacao com sucesso (ou desde base_sha, se informado)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - changed
+      base_sha:
+        description: "(opcional) forca o commit base do diff/comparacao. Deve ser um SHA completo (40 chars) ja publicado na branch main - validado antes do uso."
+        required: false
+        default: ""
+      head_sha:
+        description: "(opcional) so para conferencia/defesa extra - se informado, deve ser EXATAMENTE o SHA do ultimo deploy bem-sucedido do GitHub Pages (o mesmo que o workflow ja resolve sozinho). Deixe em branco na grande maioria dos casos."
+        required: false
+        default: ""
+
+permissions:
+  contents: write    # necessario so para mover a tag indexnow-last-notified apos sucesso
+  deployments: read  # necessario para consultar qual foi o ultimo deploy bem-sucedido do GitHub Pages (workflow_dispatch)
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    # So roda:
+    # (a) em workflow_dispatch manual, ou
+    # (b) em workflow_run cuja publicacao terminou com sucesso, na branch main,
+    #     e que pertence a ESTE MESMO repositorio (nunca a um fork ou outro repo
+    #     que por acaso tenha um workflow de mesmo nome).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.repository.full_name == github.repository)
+    steps:
+      - name: Checkout (historico completo)
+        uses: actions/checkout@v4
+        with:
+          # Para workflow_run, fixa o checkout exatamente no commit que o Pages
+          # de fato publicou (valor vindo do payload do evento, ja restrito acima
+          # a este repositorio/branch/sucesso - nao e texto livre de usuario).
+          # Para workflow_dispatch, deixa em branco para usar o padrao do
+          # actions/checkout (o commit/branch escolhido ao rodar manualmente),
+          # que e validado logo a seguir.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          fetch-depth: 0 # historico completo: o commit base pode estar varios commits atras, e precisamos validar ancestralidade com a main
+          fetch-tags: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Determinar o commit publicado em producao (GitHub Pages)
+        id: deployed
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        # So roda em execucao manual - em workflow_run o head_sha do proprio
+        # evento ja E o commit que acabou de ser publicado com sucesso, entao
+        # nao ha necessidade (nem sentido) de consultar a API para esse caso.
+        # Consulta a API de Deployments do GitHub pelo deployment mais recente
+        # do environment "github-pages" cujo ultimo status seja "success", e
+        # usa o SHA desse deployment como a unica fonte de verdade de "o que
+        # esta publicado agora" - nunca o topo da branch no momento do clique
+        # em "Run workflow", que pode estar a frente de um deploy ainda em
+        # andamento, com falha, ou simplesmente nao disparado ainda.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHA=""
+          IDS="$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=30" --jq 'sort_by(.created_at) | reverse | .[].id')"
+          for id in $IDS; do
+            STATE="$(gh api "repos/$REPO/deployments/$id/statuses?per_page=1" --jq '.[0].state // empty')"
+            if [ "$STATE" = "success" ]; then
+              SHA="$(gh api "repos/$REPO/deployments/$id" --jq '.sha')"
+              break
+            fi
+          done
+          if [ -z "$SHA" ]; then
+            echo "::error::Nao foi possivel encontrar nenhum deployment com status 'success' no environment 'github-pages'. Abortando - nao ha um commit publicado comprovado para usar."
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Resolver e validar commits (head/base), determinar modo
+        id: vars
+        shell: bash
+        # Todo valor que vem de fora (inputs do workflow_dispatch, payload do
+        # workflow_run) e passado por variavel de ambiente em vez de ser
+        # interpolado diretamente no corpo do script, e e validado antes de
+        # qualquer uso em comandos git - conforme as recomendacoes de hardening
+        # de seguranca do GitHub Actions para workflows que reagem a entradas
+        # dinamicas/de terceiros.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CURRENT_REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEPLOYED_SHA: ${{ steps.deployed.outputs.sha }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          INPUT_BASE_SHA: ${{ github.event.inputs.base_sha }}
+          INPUT_HEAD_SHA: ${{ github.event.inputs.head_sha }}
+        run: |
+          set -euo pipefail
+          SHA_RE='^[0-9a-f]{40}$'
+
+          # Confirma que o SHA informado e um SHA completo valido, existe como
+          # commit no repositorio, e pertence ao historico da main (ou seja, so
+          # aceita algo comprovadamente publicado em producao - nunca um SHA
+          # arbitrario, de outra branch, ou meramente "parecido").
+          validate_sha_on_main() {
+            local sha="$1" label="$2"
+            if [[ ! "$sha" =~ $SHA_RE ]]; then
+              echo "::error::$label invalido: '$sha' nao e um SHA completo (40 caracteres hex)."
+              exit 1
+            fi
+            if ! git cat-file -e "${sha}^{commit}" 2>/dev/null; then
+              echo "::error::$label ($sha) nao existe como commit neste repositorio."
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null; then
+              echo "::error::$label ($sha) nao pertence ao historico da branch main (nao foi comprovadamente publicado)."
+              exit 1
+            fi
+          }
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$CURRENT_REF_NAME" != "main" ]; then
+              echo "::error::Execucao manual so e aceita a partir da branch main (branch atual: $CURRENT_REF_NAME)."
+              exit 1
+            fi
+            if [ -z "$DEPLOYED_SHA" ]; then
+              echo "::error::Nao foi possivel determinar o commit publicado em producao (etapa anterior falhou ou nao rodou)."
+              exit 1
+            fi
+            MODE="$INPUT_MODE"
+            # O HEAD da execucao manual e SEMPRE o commit do ultimo deploy
+            # bem-sucedido do GitHub Pages - nunca o topo da branch no momento
+            # do disparo. Se head_sha foi informado, serve so como uma
+            # confirmacao/trava extra: tem que bater exatamente com o que ja
+            # esta publicado, senao a execucao para com erro explicito em vez
+            # de seguir silenciosamente com um valor diferente.
+            HEAD="$DEPLOYED_SHA"
+            if [ -n "$INPUT_HEAD_SHA" ]; then
+              validate_sha_on_main "$INPUT_HEAD_SHA" "head_sha"
+              if [ "$INPUT_HEAD_SHA" != "$DEPLOYED_SHA" ]; then
+                echo "::error::head_sha informado ($INPUT_HEAD_SHA) nao corresponde ao commit atualmente publicado em producao ($DEPLOYED_SHA). Deixe o campo em branco para usar o commit publicado automaticamente."
+                exit 1
+              fi
+            fi
+            BASE=""
+            if [ -n "$INPUT_BASE_SHA" ]; then
+              validate_sha_on_main "$INPUT_BASE_SHA" "base_sha"
+              BASE="$INPUT_BASE_SHA"
+            fi
+          else
+            # workflow_run: ja garantido pelo "if" do job que e sucesso, main,
+            # e deste repositorio. O head_sha do evento e o SHA que o Pages
+            # efetivamente publicou.
+            MODE="changed"
+            HEAD="$WORKFLOW_RUN_HEAD_SHA"
+            BASE=""
+          fi
+
+          echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+
+          if [ -z "$BASE" ] && git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1; then
+            BASE="$(git rev-parse refs/tags/indexnow-last-notified)"
+          fi
+
+          if [ -z "$BASE" ]; then
+            echo "Nenhum marcador indexnow-last-notified encontrado: tratando como primeiro envio (mode=all, sem enriquecimento de removidas)." >&2
+            MODE="all"
+          fi
+
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "effective_mode=$MODE" >> "$GITHUB_OUTPUT"
+
+      - name: Submeter URLs ao IndexNow (sitemap completo)
+        id: submit_all
+        if: steps.vars.outputs.effective_mode == 'all'
+        continue-on-error: true
+        env:
+          HEAD_SHA: ${{ steps.vars.outputs.head }}
+          BASE_SHA: ${{ steps.vars.outputs.base }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            python3 scripts/indexnow_submit.py --mode all --base "$BASE_SHA" --head "$HEAD_SHA"
+          else
+            python3 scripts/indexnow_submit.py --mode all --head "$HEAD_SHA"
+          fi
+
+      - name: Submeter URLs ao IndexNow (apenas alteradas desde a ultima notificacao)
+        id: submit_changed
+        if: steps.vars.outputs.effective_mode == 'changed'
+        continue-on-error: true
+        env:
+          HEAD_SHA: ${{ steps.vars.outputs.head }}
+          BASE_SHA: ${{ steps.vars.outputs.base }}
+        run: |
+          python3 scripts/indexnow_submit.py --mode changed --base "$BASE_SHA" --head "$HEAD_SHA"
+
+      - name: Consolidar status da submissao
+        id: result
+        if: always()
+        shell: bash
+        env:
+          STATUS_ALL: ${{ steps.submit_all.outputs.status }}
+          STATUS_CHANGED: ${{ steps.submit_changed.outputs.status }}
+        run: |
+          STATUS="${STATUS_ALL:-$STATUS_CHANGED}"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          if [ "$STATUS" = "sent" ] || [ "$STATUS" = "nothing_to_notify" ]; then
+            echo "advance=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "advance=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::IndexNow nao concluiu com sucesso neste run (status=$STATUS). Sera retentado automaticamente no proximo deploy, ou pode ser forcado agora via 'Run workflow'."
+          fi
+
+      - name: Avancar marcador indexnow-last-notified
+        if: steps.result.outputs.advance == 'true'
+        shell: bash
+        env:
+          NEW_HEAD: ${{ steps.vars.outputs.head }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1; then
+            CURRENT_TAG_SHA="$(git rev-parse refs/tags/indexnow-last-notified)"
+            # Nunca deixa uma execucao atrasada/fora de ordem fazer o marcador
+            # retroceder: so avanca se o novo commit for descendente (ou igual)
+            # do que ja esta marcado.
+            if ! git merge-base --is-ancestor "$CURRENT_TAG_SHA" "$NEW_HEAD"; then
+              echo "::warning::indexnow-last-notified ja aponta para $CURRENT_TAG_SHA, que nao e ancestral de $NEW_HEAD. Esta execucao parece fora de ordem (possivelmente mais antiga que outra ja processada) - marcador NAO sera alterado."
+              exit 0
+            fi
+          fi
+          git tag -f indexnow-last-notified "$NEW_HEAD"
+          git push origin refs/tags/indexnow-last-notified --force
