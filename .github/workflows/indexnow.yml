@@ -1,37 +1,53 @@
 name: IndexNow
 
 # Notifica o IndexNow (Bing, Yandex, Seznam, Naver e demais motores que
-# suportam o protocolo) sobre paginas HTML novas, alteradas ou removidas.
+# suportam o protocolo) sobre paginas HTML novas, alteradas, removidas ou
+# renomeadas, e sobre URLs que entraram/sairam do sitemap.xml.
 #
-# Este workflow roda em paralelo ao "pages build and deployment" (o workflow
-# nativo do GitHub Pages) e nunca depende dele nem o bloqueia: mesmo que a
-# submissao ao IndexNow falhe ou o servico esteja fora do ar, a publicacao do
-# site no GitHub Pages segue seu fluxo normal, sem qualquer interrupcao.
+# Disparo automatico: so depois que o deploy do GitHub Pages ("pages build and
+# deployment") TERMINA COM SUCESSO (workflow_run). Isso garante que a notificacao
+# ao IndexNow so acontece quando a versao correspondente ja esta de fato no ar -
+# nunca antes, e nunca se o deploy falhar. Este workflow nao modifica nem depende
+# da configuracao de hospedagem do GitHub Pages, so observa a conclusao dela.
 #
-# Disparo automatico: a cada push na main que mude paginas HTML ou o
-# sitemap.xml - so as URLs efetivamente alteradas sao enviadas.
-# Disparo manual: workflow_dispatch, com opcao de enviar so o sitemap inteiro
-# (primeiro envio / reenvio completo) ou so o que mudou desde o commit anterior.
+# Disparo manual: workflow_dispatch - util para o envio inicial completo (mode=all),
+# para recuperar uma notificacao que falhou (reexecutar mode=changed, ou informar
+# base_sha/head_sha manualmente para um intervalo especifico).
+#
+# Recuperacao de falhas: o workflow mantem uma tag git "indexnow-last-notified"
+# apontando para o ultimo commit efetivamente notificado com sucesso. Essa tag so
+# avanca quando o script termina em status "sent" ou "nothing_to_notify"; qualquer
+# outro status (falha de rede, HTTP, chave ainda inacessivel, erro de config) deixa
+# a tag parada, entao a PROXIMA execucao bem-sucedida (automatica, no proximo deploy,
+# ou manual via workflow_dispatch) automaticamente cobre o intervalo que faltou -
+# nenhuma falha aqui exige edicao manual do conteudo do repositorio para ser corrigida.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "**/*.html"
-      - "sitemap.xml"
+  workflow_run:
+    workflows: ["pages-build-deployment", "pages build and deployment"]
+    types:
+      - completed
   workflow_dispatch:
     inputs:
       mode:
-        description: "Enviar 'changed' (so o que mudou desde o commit anterior) ou 'all' (sitemap inteiro)"
+        description: "'all' = sitemap inteiro (envio inicial / recuperacao ampla). 'changed' = so o que mudou desde a ultima notificacao com sucesso (ou desde base_sha, se informado)"
         required: true
         default: "all"
         type: choice
         options:
           - all
           - changed
+      base_sha:
+        description: "(opcional, so para mode=changed) forca o commit base do diff, para recuperar um intervalo especifico"
+        required: false
+        default: ""
+      head_sha:
+        description: "(opcional) forca o commit final do diff/checkout; default: HEAD da branch"
+        required: false
+        default: ""
 
 permissions:
-  contents: read
+  contents: write  # necessario so para mover a tag indexnow-last-notified apos sucesso
 
 concurrency:
   group: indexnow
@@ -40,50 +56,103 @@ concurrency:
 jobs:
   notify:
     runs-on: ubuntu-latest
+    # Para workflow_run, so segue adiante se o deploy do Pages terminou com sucesso.
+    # Para workflow_dispatch (manual), sempre segue.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
-      - name: Checkout
+      - name: Determinar o commit publicado (head)
+        id: head
+        shell: bash
+        # Usa github.event.inputs.* (payload bruto do evento) em vez do contexto
+        # 'inputs', que so existe para workflow_call/workflow_dispatch - assim a
+        # expressao nunca falha ao ser avaliada para o trigger workflow_run.
+        run: |
+          INPUT_HEAD_SHA="${{ github.event.inputs.head_sha }}"
+          if [ -n "$INPUT_HEAD_SHA" ]; then
+            echo "sha=$INPUT_HEAD_SHA" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
+            echo "sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout (historico completo)
         uses: actions/checkout@v4
         with:
-          # precisamos do commit anterior para calcular quais paginas mudaram
-          fetch-depth: 2
+          ref: ${{ steps.head.outputs.sha }}
+          fetch-depth: 0 # precisamos do historico inteiro: o commit base pode estar varios commits atras (multiplos commits por push) e a tag marcadora precisa ser alcancavel
+          fetch-tags: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Determinar modo e commits de referencia
+      - name: Determinar modo e commit base
         id: vars
         shell: bash
+        # Idem: le os inputs via github.event.inputs.* (seguro em qualquer trigger)
+        # em vez do contexto 'inputs'.
         run: |
+          HEAD="${{ steps.head.outputs.sha }}"
+          echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+            MODE="${{ github.event.inputs.mode }}"
           else
-            echo "mode=changed" >> "$GITHUB_OUTPUT"
+            MODE="changed"
           fi
 
-          BASE_SHA="${{ github.event.before }}"
-          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            BASE_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD~1 2>/dev/null || echo "")"
+          INPUT_BASE_SHA="${{ github.event.inputs.base_sha }}"
+          if [ -n "$INPUT_BASE_SHA" ]; then
+            BASE="$INPUT_BASE_SHA"
+          elif git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1; then
+            BASE="$(git rev-parse refs/tags/indexnow-last-notified)"
+          else
+            BASE="$(git rev-parse "$HEAD~1" 2>/dev/null || echo "")"
           fi
-          echo "base_sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+
+          if [ "$MODE" = "changed" ] && [ -z "$BASE" ]; then
+            echo "Nenhum commit base disponivel (historico insuficiente); usando mode=all nesta execucao." >&2
+            MODE="all"
+          fi
+          echo "effective_mode=$MODE" >> "$GITHUB_OUTPUT"
 
       - name: Submeter URLs ao IndexNow (sitemap completo)
-        if: steps.vars.outputs.mode == 'all'
+        id: submit_all
+        if: steps.vars.outputs.effective_mode == 'all'
         continue-on-error: true
-        run: |
-          python3 scripts/indexnow_submit.py --mode all
+        run: python3 scripts/indexnow_submit.py --mode all
 
-      - name: Submeter URLs ao IndexNow (apenas alteradas)
-        if: steps.vars.outputs.mode == 'changed' && steps.vars.outputs.base_sha != ''
+      - name: Submeter URLs ao IndexNow (apenas alteradas desde a ultima notificacao)
+        id: submit_changed
+        if: steps.vars.outputs.effective_mode == 'changed'
         continue-on-error: true
         run: |
           python3 scripts/indexnow_submit.py \
             --mode changed \
-            --base "${{ steps.vars.outputs.base_sha }}" \
-            --head "${{ github.sha }}"
+            --base "${{ steps.vars.outputs.base }}" \
+            --head "${{ steps.vars.outputs.head }}"
 
-      - name: Nada para comparar (sem commit anterior disponivel)
-        if: steps.vars.outputs.mode == 'changed' && steps.vars.outputs.base_sha == ''
+      - name: Consolidar status da submissao
+        id: result
+        if: always()
+        shell: bash
         run: |
-          echo "Sem commit anterior disponivel para diff; rode manualmente com mode=all se precisar do envio completo."
+          STATUS="${{ steps.submit_all.outputs.status || steps.submit_changed.outputs.status }}"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          if [ "$STATUS" = "sent" ] || [ "$STATUS" = "nothing_to_notify" ]; then
+            echo "advance=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "advance=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::IndexNow nao concluiu com sucesso neste run (status=$STATUS). A notificacao sera retentada automaticamente no proximo deploy, ou pode ser forcada agora via 'Run workflow' (workflow_dispatch)."
+          fi
+
+      - name: Avancar marcador indexnow-last-notified
+        if: steps.result.outputs.advance == 'true'
+        shell: bash
+        run: |
+          HEAD="${{ steps.vars.outputs.head }}"
+          git tag -f indexnow-last-notified "$HEAD"
+          git push origin refs/tags/indexnow-last-notified --force
