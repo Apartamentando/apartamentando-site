@@ -1,0 +1,89 @@
+name: IndexNow
+
+# Notifica o IndexNow (Bing, Yandex, Seznam, Naver e demais motores que
+# suportam o protocolo) sobre paginas HTML novas, alteradas ou removidas.
+#
+# Este workflow roda em paralelo ao "pages build and deployment" (o workflow
+# nativo do GitHub Pages) e nunca depende dele nem o bloqueia: mesmo que a
+# submissao ao IndexNow falhe ou o servico esteja fora do ar, a publicacao do
+# site no GitHub Pages segue seu fluxo normal, sem qualquer interrupcao.
+#
+# Disparo automatico: a cada push na main que mude paginas HTML ou o
+# sitemap.xml - so as URLs efetivamente alteradas sao enviadas.
+# Disparo manual: workflow_dispatch, com opcao de enviar so o sitemap inteiro
+# (primeiro envio / reenvio completo) ou so o que mudou desde o commit anterior.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.html"
+      - "sitemap.xml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Enviar 'changed' (so o que mudou desde o commit anterior) ou 'all' (sitemap inteiro)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - changed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # precisamos do commit anterior para calcular quais paginas mudaram
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Determinar modo e commits de referencia
+        id: vars
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=changed" >> "$GITHUB_OUTPUT"
+          fi
+
+          BASE_SHA="${{ github.event.before }}"
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD~1 2>/dev/null || echo "")"
+          fi
+          echo "base_sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Submeter URLs ao IndexNow (sitemap completo)
+        if: steps.vars.outputs.mode == 'all'
+        continue-on-error: true
+        run: |
+          python3 scripts/indexnow_submit.py --mode all
+
+      - name: Submeter URLs ao IndexNow (apenas alteradas)
+        if: steps.vars.outputs.mode == 'changed' && steps.vars.outputs.base_sha != ''
+        continue-on-error: true
+        run: |
+          python3 scripts/indexnow_submit.py \
+            --mode changed \
+            --base "${{ steps.vars.outputs.base_sha }}" \
+            --head "${{ github.sha }}"
+
+      - name: Nada para comparar (sem commit anterior disponivel)
+        if: steps.vars.outputs.mode == 'changed' && steps.vars.outputs.base_sha == ''
+        run: |
+          echo "Sem commit anterior disponivel para diff; rode manualmente com mode=all se precisar do envio completo."
