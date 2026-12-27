@@ -267,23 +267,31 @@ def changed_urls_from_files(host: str, base: str, head: str) -> set[str]:
     return urls
 
 
-def sitemap_added_removed(host: str, base: str) -> tuple[set[str], set[str]]:
-    """Compara o sitemap.xml no commit base com o sitemap.xml atual (no working
-    tree / head checado-out), para pegar URLs que entraram ou sairam do sitemap
-    mesmo sem alteracao direta no HTML correspondente (ex.: pagina so removida
-    da lista, ou adicionada apontando para algo gerado por outro processo)."""
+def sitemap_added_removed(host: str, base: str, current_urls: set[str]) -> tuple[set[str], set[str]]:
+    """Compara o sitemap.xml no commit base com o sitemap.xml ATUAL (ja lido e
+    validado uma unica vez em main(), com validacao estrita - ver current_urls),
+    para pegar URLs que entraram ou sairam do sitemap mesmo sem alteracao direta
+    no HTML correspondente (ex.: pagina so removida da lista, ou adicionada
+    apontando para algo gerado por outro processo).
+
+    O sitemap BASE (historico) e lido de forma tolerante (strict=False): um
+    commit antigo pode nao ter sitemap.xml, ou pode ter um formato diferente -
+    isso nao deve impedir a comparacao, so resulta em "nenhuma URL antiga para
+    comparar" nesse ponto. Ja o sitemap ATUAL e sempre o que main() validou com
+    strict=True antes de chamar qualquer coisa - nunca e relido aqui, para que a
+    mesma validacao estrita valha tanto no modo 'all' quanto no modo 'changed'."""
     old_text = git_show(base, SITEMAP_REPO_RELATIVE)
     old_urls = only_host_urls(parse_sitemap_text(old_text) if old_text else [], host)
-    new_urls = only_host_urls(read_sitemap_urls(), host)
+    new_urls = only_host_urls(current_urls, host)
     added = new_urls - old_urls
     removed = old_urls - new_urls
     return added, removed
 
 
-def changed_urls(host: str, base: str, head: str) -> list[str]:
+def changed_urls(host: str, base: str, head: str, current_urls: set[str]) -> list[str]:
     urls: set[str] = set()
     urls |= changed_urls_from_files(host, base, head)
-    added, removed = sitemap_added_removed(host, base)
+    added, removed = sitemap_added_removed(host, base, current_urls)
     urls |= added
     urls |= removed
     return sorted(only_host_urls(urls, host))
@@ -342,6 +350,12 @@ def main() -> int:
             args.base = validate_rev(args.base, "--base")
         host = read_host()
         key, key_path = discover_key(args.key)
+        # Validacao ESTRITA do sitemap atual, feita uma unica vez aqui - vale
+        # igualmente para os modos 'all' e 'changed'. Um sitemap.xml ausente ou
+        # malformado nunca mais deve ser tratado silenciosamente como "sitemap
+        # vazio" (o que poderia produzir um falso "nothing_to_notify" e avancar
+        # o marcador escondendo o problema) em NENHUM dos dois modos.
+        current_sitemap_urls = set(only_host_urls(read_sitemap_urls(strict=True), host))
     except Exception as exc:  # noqa: BLE001
         log(f"ERRO de configuracao: {exc}")
         return finish("config_error", args.strict, hard_error=True)
@@ -349,11 +363,7 @@ def main() -> int:
     key_location = f"https://{host}/{key_path.name}"
 
     if args.mode == "all":
-        try:
-            urls_set = set(only_host_urls(read_sitemap_urls(strict=True), host))
-        except Exception as exc:  # noqa: BLE001
-            log(f"ERRO: sitemap.xml invalido, abortando sem avancar o marcador: {exc}")
-            return finish("config_error", args.strict, hard_error=True)
+        urls_set = set(current_sitemap_urls)
         if args.base:
             # Mesmo em envio completo, se ha um commit base conhecido (marcador
             # anterior ou valor informado manualmente), tambem calculamos o que
@@ -361,7 +371,7 @@ def main() -> int:
             # (que so reflete o sitemap ATUAL) perderia para sempre o aviso de
             # URLs excluidas que ainda nao tinham sido notificadas.
             try:
-                urls_set |= set(changed_urls(host, args.base, args.head))
+                urls_set |= set(changed_urls(host, args.base, args.head, current_sitemap_urls))
             except Exception as exc:  # noqa: BLE001
                 log(f"ERRO ao calcular URLs removidas/renomeadas desde {args.base}: {exc}")
                 return finish("config_error", args.strict, hard_error=True)
@@ -371,7 +381,7 @@ def main() -> int:
             log("ERRO: --base e obrigatorio no modo 'changed'.")
             return finish("config_error", args.strict, hard_error=True)
         try:
-            urls = changed_urls(host, args.base, args.head)
+            urls = changed_urls(host, args.base, args.head, current_sitemap_urls)
         except Exception as exc:  # noqa: BLE001
             log(f"ERRO ao calcular URLs alteradas: {exc}")
             return finish("config_error", args.strict, hard_error=True)
