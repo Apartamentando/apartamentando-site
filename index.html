@@ -113,7 +113,7 @@ fbq('track', 'PageView');
    "name": "Posso usar o FGTS na compra?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Sim. O FGTS pode ser usado na entrada ou para reduzir o valor financiado, conforme o tempo de carteira assinada."
+    "text": "Sim, de duas formas diferentes: como fonte de recursos do financiamento (inclusive pelo FGTS Futuro, sem precisar ter saldo hoje) e, separadamente, usando o saldo que você já tem na sua conta vinculada para abater a entrada ou o saldo devedor, conforme as regras da Lei nº 8.036/1990."
    }
   },
   {
@@ -359,6 +359,7 @@ background: rgba(255,255,255,0.04); padding: 16px 18px; display: flex; flex-dire
 .stat-cell .label { font-size: 12px; letter-spacing: 0.04em; color: var(--on-navy-soft); }
 .stat-cell .value { font-size: 21px; font-weight: 600; color: var(--on-navy); }
 .stat-cell .value .mono { font-size: 20px; }
+.stat-note { font-size: 12.5px; line-height: 1.5; color: var(--on-navy-soft); margin-top: 8px; max-width: 52ch; }
 
 .broker-line {
 display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--on-navy-soft);
@@ -632,7 +633,7 @@ section[id] { scroll-margin-top: 84px; }
   .hero-copy { order: 0; }
   .hero-actions { order: 1; }
   .hero-badges { order: 2; }
-  .stat-strip, .broker-line, .skyline { order: 3; }
+  .stat-strip, .stat-note, .broker-line, .skyline { order: 3; }
 }
 @media (max-width: 560px) {
   .wa-float { right: 12px; bottom: 12px; width: 52px; height: 52px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
@@ -720,6 +721,7 @@ Simular no WhatsApp
 <div class="stat-cell"><span class="label">RENDA FAMILIAR (ATÉ 3 PESSOAS) A PARTIR DE</span><span class="value mono">R$ 3.500</span></div>
 <div class="stat-cell"><span class="label">DORMITÓRIOS</span><span class="value">1, 2 e 3</span></div>
 </div>
+<p class="stat-note">Renda familiar a partir de R$ 3.500: perfil recomendado pela Apartamentando para quem busca comprar seu apartamento com menor valor de entrada. Essa não é a renda mínima exigida pelo programa Minha Casa Minha Vida. As condições variam conforme o empreendimento, o FGTS, o subsídio e a análise de crédito.</p>
 
 <div class="broker-line">
 <span>Apartamentando · Imobiliária</span>
@@ -781,8 +783,8 @@ Simular no WhatsApp
 </div>
 <div class="why-card">
 <div class="mark">FGTS</div>
-<h3>Use o dinheiro que você já tem guardado</h3>
-<p>O saldo do seu FGTS pode ajudar a pagar parte da entrada ou diminuir o valor que ainda falta pagar do apartamento.</p>
+<h3>O FGTS ajuda de duas formas diferentes</h3>
+<p>O programa pode usar o FGTS como fonte de financiamento (inclusive pelo FGTS Futuro, sem exigir saldo hoje) e, separadamente, seu saldo individual pode abater parte da entrada ou do saldo devedor, conforme as regras da Caixa.</p>
 </div>
 </div>
 </section>
@@ -1014,7 +1016,7 @@ Baixar lista completa no WhatsApp
 </details>
 <details class="faq">
 <summary>Posso usar o FGTS na compra?<span class="plus" aria-hidden="true">+</span></summary>
-<p class="a">Sim. O FGTS pode ser usado na entrada ou para reduzir o valor financiado, conforme o tempo de carteira assinada.</p>
+<p class="a">Sim, de duas formas diferentes: como fonte de recursos do financiamento (inclusive pelo FGTS Futuro, sem precisar ter saldo hoje) e, separadamente, usando o saldo que você já tem na sua conta vinculada para abater a entrada ou o saldo devedor, conforme as regras da Lei nº 8.036/1990. Veja os detalhes na página sobre FGTS e documentação.</p>
 </details>
 <details class="faq">
 <summary>Funciona para autônomos e MEI?<span class="plus" aria-hidden="true">+</span></summary>
