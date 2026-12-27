@@ -14,9 +14,15 @@ name: IndexNow
 # Pages, so observa a conclusao dela.
 #
 # Disparo manual: workflow_dispatch - so pode ser executado a partir da propria
-# branch main, e qualquer base_sha/head_sha informado manualmente e validado
-# (formato de SHA completo, existencia como commit, e pertencimento ao
-# historico da main) antes de ser usado - nunca se aceita as entradas cegamente.
+# branch main. O HEAD usado NUNCA e "o topo atual da main" (que pode estar a
+# frente do que o GitHub Pages ja publicou de fato, ou corresponder a um deploy
+# que falhou) - e sempre o commit do ULTIMO DEPLOY BEM-SUCEDIDO do GitHub Pages
+# (consultado via API de Deployments, environment "github-pages"). Se head_sha
+# for informado manualmente, e exigido que seja EXATAMENTE esse mesmo commit
+# publicado (alem de SHA completo valido, existente, e ancestral de main) -
+# nunca se aceita um valor arbitrario, mesmo que pareca valido. base_sha segue
+# validado (formato, existencia, ancestralidade com main) mas nao precisa ser
+# um commit publicado, ja que so serve de referencia para o diff/recuperacao.
 #
 # Recuperacao de falhas: o workflow mantem uma tag git "indexnow-last-notified"
 # apontando para o ultimo commit efetivamente notificado com sucesso.
@@ -54,12 +60,13 @@ on:
         required: false
         default: ""
       head_sha:
-        description: "(opcional) forca o commit final do diff/checkout. Deve ser um SHA completo (40 chars) ja publicado na branch main - validado antes do uso. Default: topo atual da main."
+        description: "(opcional) so para conferencia/defesa extra - se informado, deve ser EXATAMENTE o SHA do ultimo deploy bem-sucedido do GitHub Pages (o mesmo que o workflow ja resolve sozinho). Deixe em branco na grande maioria dos casos."
         required: false
         default: ""
 
 permissions:
-  contents: write  # necessario so para mover a tag indexnow-last-notified apos sucesso
+  contents: write    # necessario so para mover a tag indexnow-last-notified apos sucesso
+  deployments: read  # necessario para consultar qual foi o ultimo deploy bem-sucedido do GitHub Pages (workflow_dispatch)
 
 concurrency:
   group: indexnow
@@ -97,6 +104,39 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Determinar o commit publicado em producao (GitHub Pages)
+        id: deployed
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        # So roda em execucao manual - em workflow_run o head_sha do proprio
+        # evento ja E o commit que acabou de ser publicado com sucesso, entao
+        # nao ha necessidade (nem sentido) de consultar a API para esse caso.
+        # Consulta a API de Deployments do GitHub pelo deployment mais recente
+        # do environment "github-pages" cujo ultimo status seja "success", e
+        # usa o SHA desse deployment como a unica fonte de verdade de "o que
+        # esta publicado agora" - nunca o topo da branch no momento do clique
+        # em "Run workflow", que pode estar a frente de um deploy ainda em
+        # andamento, com falha, ou simplesmente nao disparado ainda.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHA=""
+          IDS="$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=30" --jq 'sort_by(.created_at) | reverse | .[].id')"
+          for id in $IDS; do
+            STATE="$(gh api "repos/$REPO/deployments/$id/statuses?per_page=1" --jq '.[0].state // empty')"
+            if [ "$STATE" = "success" ]; then
+              SHA="$(gh api "repos/$REPO/deployments/$id" --jq '.sha')"
+              break
+            fi
+          done
+          if [ -z "$SHA" ]; then
+            echo "::error::Nao foi possivel encontrar nenhum deployment com status 'success' no environment 'github-pages'. Abortando - nao ha um commit publicado comprovado para usar."
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
       - name: Resolver e validar commits (head/base), determinar modo
         id: vars
         shell: bash
@@ -110,6 +150,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           CURRENT_REF_NAME: ${{ github.ref_name }}
           WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEPLOYED_SHA: ${{ steps.deployed.outputs.sha }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
           INPUT_BASE_SHA: ${{ github.event.inputs.base_sha }}
           INPUT_HEAD_SHA: ${{ github.event.inputs.head_sha }}
@@ -142,11 +183,24 @@ jobs:
               echo "::error::Execucao manual so e aceita a partir da branch main (branch atual: $CURRENT_REF_NAME)."
               exit 1
             fi
+            if [ -z "$DEPLOYED_SHA" ]; then
+              echo "::error::Nao foi possivel determinar o commit publicado em producao (etapa anterior falhou ou nao rodou)."
+              exit 1
+            fi
             MODE="$INPUT_MODE"
-            HEAD="$GITHUB_SHA"
+            # O HEAD da execucao manual e SEMPRE o commit do ultimo deploy
+            # bem-sucedido do GitHub Pages - nunca o topo da branch no momento
+            # do disparo. Se head_sha foi informado, serve so como uma
+            # confirmacao/trava extra: tem que bater exatamente com o que ja
+            # esta publicado, senao a execucao para com erro explicito em vez
+            # de seguir silenciosamente com um valor diferente.
+            HEAD="$DEPLOYED_SHA"
             if [ -n "$INPUT_HEAD_SHA" ]; then
               validate_sha_on_main "$INPUT_HEAD_SHA" "head_sha"
-              HEAD="$INPUT_HEAD_SHA"
+              if [ "$INPUT_HEAD_SHA" != "$DEPLOYED_SHA" ]; then
+                echo "::error::head_sha informado ($INPUT_HEAD_SHA) nao corresponde ao commit atualmente publicado em producao ($DEPLOYED_SHA). Deixe o campo em branco para usar o commit publicado automaticamente."
+                exit 1
+              fi
             fi
             BASE=""
             if [ -n "$INPUT_BASE_SHA" ]; then
