@@ -103,7 +103,7 @@ fbq('track', 'PageView');
    "name": "Quem pode participar do Minha Casa Minha Vida?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Famílias com renda bruta mensal de até R$ 13.000 na área urbana, segundo a Portaria MCID nº 333/2026. O programa é dividido em quatro faixas de renda, cada uma com regras próprias de financiamento."
+    "text": "Famílias com renda bruta mensal de até R$ 13.000 na área urbana, segundo a Portaria MCID nº 333/2026. O programa tem três faixas de subsídio (Faixa 1 a 3) e uma modalidade separada, sem subsídio, chamada Classe Média, para renda de até R$ 13.000."
    }
   },
   {
@@ -111,7 +111,7 @@ fbq('track', 'PageView');
    "name": "Preciso estar inscrito na prefeitura para participar?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Depende da linha. Na aquisição financiada (faixas 2 a 4 e parte da faixa 1 operada por construtoras), você negocia direto com a instituição financeira, sem inscrição em programa municipal. Já as linhas subsidiadas, voltadas a famílias de baixíssima renda, dependem de cadastro habitacional feito pela prefeitura ou pelo estado."
+    "text": "Depende da linha. Na aquisição financiada (Faixas 1 a 3 operadas por construtoras e a Classe Média), você negocia direto com a instituição financeira, sem inscrição em programa municipal. Já as linhas subsidiadas de entidades e as modalidades associativas, voltadas a famílias de baixíssima renda organizadas coletivamente, dependem de cadastro feito pela prefeitura, pelo estado ou por entidades organizadoras."
    }
   },
   {
@@ -119,7 +119,7 @@ fbq('track', 'PageView');
    "name": "Posso usar o FGTS no Minha Casa Minha Vida?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Sim. Famílias com renda de até R$ 13.000 podem financiar o imóvel usando recursos do FGTS ou do Fundo Social, conforme as regras vigentes do próprio fundo. Veja os detalhes na página sobre FGTS e documentação."
+    "text": "Sim, de duas formas diferentes: como fonte de recursos do financiamento (inclusive via FGTS Futuro, sem precisar ter saldo hoje) e, separadamente, usando o saldo que você já tem na sua conta vinculada para reduzir a entrada ou amortizar o saldo devedor. As regras de cada uma são diferentes — veja os detalhes na página sobre FGTS e documentação."
    }
   },
   {
@@ -179,7 +179,7 @@ table.faixas th, table.faixas td { text-align:left; padding:10px 12px; border-bo
 table.faixas th { font-size:12.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); }
 table.faixas td.num { font-family:'IBM Plex Mono',monospace; font-weight:600; }
 ul.check { list-style:none; padding:0; margin:0 0 14px; }
-ul.check li { position:relative; padding-left:22px; margin-bottom:8px; }
+ul.check li { position:relative; padding-left:22px; margin-bottom:8px; overflow-wrap:anywhere; }
 ul.check li::before { content:""; position:absolute; left:0; top:8px; width:7px; height:7px; border-radius:50%; background:var(--orange); }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 18px; }
 .chip { display:inline-flex; align-items:center; gap:6px; background:var(--surface-2); color:var(--ink); border-radius:999px; padding:6px 14px; font-size:13.5px; font-weight:600; }
@@ -235,17 +235,17 @@ footer.site .foot-legal { margin-top:14px; font-size:12px; color:rgba(175,192,20
 
 <section>
 <h2>Faixas de renda em 2026</h2>
-<p>Segundo a Portaria MCID nº 333, de 30 de março de 2026, os limites de renda bruta familiar mensal nas áreas urbanas são:</p>
+<p>Segundo o Ministério das Cidades e a Portaria MCID nº 333, de 30 de março de 2026, os limites de renda bruta familiar mensal nas áreas urbanas são:</p>
 <table class="faixas">
 <thead><tr><th>Faixa</th><th>Renda familiar bruta mensal</th></tr></thead>
 <tbody>
 <tr><td>Faixa 1</td><td class="num">até R$ 3.200,00</td></tr>
 <tr><td>Faixa 2</td><td class="num">de R$ 3.200,01 a R$ 5.000,00</td></tr>
 <tr><td>Faixa 3</td><td class="num">de R$ 5.000,01 a R$ 9.600,00</td></tr>
-<tr><td>Faixa 4 (Classe Média)</td><td class="num">de R$ 9.600,01 a R$ 13.000,00</td></tr>
+<tr><td>Classe Média</td><td class="num">até R$ 13.000,00</td></tr>
 </tbody>
 </table>
-<p class="note">Esses valores podem ser atualizados por novas portarias do Ministério das Cidades. Antes de descartar seu enquadramento, confirme sua faixa numa simulação — ela considera a renda bruta de todos os moradores que vão compor o financiamento.</p>
+<p class="note">A <strong>Classe Média</strong> não é oficialmente chamada de "Faixa 4" pelo Ministério das Cidades — é uma modalidade própria, sem subsídio, com imóvel de até R$ 600 mil e taxa de juros em torno de 10% ao ano. As Faixas 1 a 3 são as que têm subsídio (veja a página de subsídio). Esses valores podem ser atualizados por novas portarias: antes de descartar seu enquadramento, confirme sua faixa numa simulação — ela considera a renda bruta de todos os moradores que vão compor o financiamento.</p>
 </section>
 
 <section>
@@ -261,11 +261,24 @@ footer.site .foot-legal { margin-top:14px; font-size:12px; color:rgba(175,192,20
 
 <section>
 <h2>Perguntas frequentes</h2>
-<details class="faq"><summary>Quem pode participar do Minha Casa Minha Vida?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Famílias com renda bruta mensal de até R$ 13.000 na área urbana, segundo a Portaria MCID nº 333/2026. O programa é dividido em quatro faixas de renda, cada uma com regras próprias de financiamento.</p></details>
-<details class="faq"><summary>Preciso estar inscrito na prefeitura para participar?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Depende da linha. Na aquisição financiada (faixas 2 a 4 e parte da faixa 1 operada por construtoras), você negocia direto com a instituição financeira, sem inscrição em programa municipal. Já as linhas subsidiadas, voltadas a famílias de baixíssima renda, dependem de cadastro habitacional feito pela prefeitura ou pelo estado.</p></details>
-<details class="faq"><summary>Posso usar o FGTS no Minha Casa Minha Vida?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Sim. Famílias com renda de até R$ 13.000 podem financiar o imóvel usando recursos do FGTS ou do Fundo Social, conforme as regras vigentes do próprio fundo. Veja os detalhes na página sobre FGTS e documentação.</p></details>
+<details class="faq"><summary>Quem pode participar do Minha Casa Minha Vida?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Famílias com renda bruta mensal de até R$ 13.000 na área urbana, segundo a Portaria MCID nº 333/2026. O programa tem três faixas de subsídio (Faixa 1 a 3) e uma modalidade separada, sem subsídio, chamada Classe Média, para renda de até R$ 13.000.</p></details>
+<details class="faq"><summary>Preciso estar inscrito na prefeitura para participar?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Depende da linha. Na aquisição financiada (Faixas 1 a 3 operadas por construtoras e a Classe Média), você negocia direto com a instituição financeira, sem inscrição em programa municipal. Já as linhas subsidiadas de entidades e as modalidades associativas, voltadas a famílias de baixíssima renda organizadas coletivamente, dependem de cadastro feito pela prefeitura, pelo estado ou por entidades organizadoras.</p></details>
+<details class="faq"><summary>Posso usar o FGTS no Minha Casa Minha Vida?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Sim, de duas formas diferentes: como fonte de recursos do financiamento (inclusive via FGTS Futuro, sem precisar ter saldo hoje) e, separadamente, usando o saldo que você já tem na sua conta vinculada para reduzir a entrada ou amortizar o saldo devedor. As regras de cada uma são diferentes — veja os detalhes na página sobre FGTS e documentação.</p></details>
 <details class="faq"><summary>A Apartamentando é o banco ou o agente financeiro?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Não. A Apartamentando é uma imobiliária que acompanha famílias na escolha do imóvel e na organização da documentação. A análise de crédito, o financiamento e as condições de subsídio são definidos pela Caixa Econômica Federal.</p></details>
 <details class="faq"><summary>Quanto tempo demora da simulação até as chaves?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Varia conforme a faixa de renda, o empreendimento e a análise de crédito. Assim que sua documentação entra em análise, informamos um prazo realista para o seu caso.</p></details>
+</section>
+
+<section>
+<h2>Fontes oficiais</h2>
+<p class="lead">Esta página foi escrita com base nas fontes abaixo. Condições de financiamento, subsídio e taxas de juros podem mudar: confirme sempre o cenário vigente diretamente com a Caixa ou nas fontes oficiais.</p>
+<ul class="check">
+<li><a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts" target="_blank" rel="noopener">Ministério das Cidades — Minha Casa, Minha Vida (linha financiada / FGTS)</a></li>
+<li><a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/secretaria-nacional-de-habitacao/programa-minha-casa-minha-vida" target="_blank" rel="noopener">Ministério das Cidades — base jurídica do programa</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14620.htm" target="_blank" rel="noopener">Lei nº 14.620/2023 (Planalto)</a></li>
+<li><a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/portarias/2026/PORTARIAMCIDN333DE30DEMARODE2026.pdf" target="_blank" rel="noopener">Portaria MCID nº 333/2026 — atualização dos limites de renda e subsídio</a></li>
+<li><a href="https://www.caixa.gov.br/voce/habitacao/financiamento/aquisicao-imovel-novo/Paginas/default.aspx" target="_blank" rel="noopener">Caixa Econômica Federal — Aquisição de Imóvel Novo</a></li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm" target="_blank" rel="noopener">Lei nº 8.036/1990 — Lei do FGTS (Planalto)</a></li>
+</ul>
 </section>
 
 <div class="related"><a href="/minha-casa-minha-vida/zona-leste/">Zona Leste e o MCMV</a>
@@ -277,7 +290,7 @@ footer.site .foot-legal { margin-top:14px; font-size:12px; color:rgba(175,192,20
 <div class="cta-band wrap">
 <div><h2>Quer saber em qual faixa você se encaixa?</h2><p>Simule gratuitamente no WhatsApp e descubra suas opções em poucos minutos.</p></div>
 <div class="cta-actions">
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20Como%20funciona%20o%20Minha%20Casa%20Minha%20Vida%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20Como%20funciona%20o%20Minha%20Casa%20Minha%20Vida%20e%20quero%20fazer%20uma%20simula%C3%A7%C3%A3o." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
 <a class="btn btn-ghost" href="/agendamento/">Agendar visita</a>
 </div>
 </div>
@@ -308,6 +321,7 @@ return 'direto / sem utm';
 }catch(e){ return 'origem indisponivel'; }
 }
 var aptoOrigem = getOrigem();
+window.__aptoOrigem = aptoOrigem;
 function pushNotify(titulo, msg){
 try{
 fetch('https://ntfy.sh/apto-leads-1aeb2ee3b8e6', {
@@ -317,10 +331,42 @@ body: msg
 });
 }catch(e){}
 }
+
+/* ===== Mensagem da simulacao conforme a origem (utm_source) ===== */
+var ORIGEM_MSG = { chatgpt: 'Vim pelo ChatGPT.', meta: 'Vim pelo Instagram/Facebook.' };
+function origemConhecida(){
+try{
+var raw = (new URLSearchParams(window.location.search).get('utm_source') || '').trim().toLowerCase();
+var key = '';
+if (raw === 'chatgpt' || raw === 'chatgpt.com') key = 'chatgpt';
+else if (raw === 'meta') key = 'meta';
+if (raw) { sessionStorage.setItem('apto_origem_key', key); }
+else { key = sessionStorage.getItem('apto_origem_key') || ''; }
+return ORIGEM_MSG[key] ? key : '';
+}catch(e){ return ''; }
+}
+var aptoOrigemKey = origemConhecida();
+window.__aptoOrigemKey = aptoOrigemKey;
+if (aptoOrigemKey) {
+document.querySelectorAll('a[data-wa-sim]').forEach(function(a){
+try{
+var u = new URL(a.getAttribute('href'));
+var t = u.searchParams.get('text') || '';
+a.setAttribute('href', u.origin + u.pathname + '?text=' + encodeURIComponent(t + ' ' + ORIGEM_MSG[aptoOrigemKey]));
+}catch(e){}
+});
+}
+
+/* ===== Clique em qualquer link do WhatsApp da pagina ===== */
 document.addEventListener('click', function(e){
 var a = e.target.closest('a[href*="wa.me"]');
 if (!a) return;
-pushNotify('Clique no WhatsApp - Apartamentando', 'Alguem clicou em um botao do WhatsApp no site. Origem: ' + aptoOrigem);
+var origem = window.__aptoOrigem || 'origem indisponivel';
+pushNotify('Clique no WhatsApp - Apartamentando', 'Alguem clicou em um botao do WhatsApp na pagina. Origem: ' + origem);
+if (a.hasAttribute('data-wa-sim')) {
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({ event: 'simular_whatsapp_click', origem_campanha: window.__aptoOrigemKey || 'padrao', origem_lead: origem });
+}
 }, true);
 })();
 </script>
