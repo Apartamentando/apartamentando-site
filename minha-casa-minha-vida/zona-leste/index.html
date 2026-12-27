@@ -171,7 +171,7 @@ table.faixas th, table.faixas td { text-align:left; padding:10px 12px; border-bo
 table.faixas th { font-size:12.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); }
 table.faixas td.num { font-family:'IBM Plex Mono',monospace; font-weight:600; }
 ul.check { list-style:none; padding:0; margin:0 0 14px; }
-ul.check li { position:relative; padding-left:22px; margin-bottom:8px; }
+ul.check li { position:relative; padding-left:22px; margin-bottom:8px; overflow-wrap:anywhere; }
 ul.check li::before { content:""; position:absolute; left:0; top:8px; width:7px; height:7px; border-radius:50%; background:var(--orange); }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 18px; }
 .chip { display:inline-flex; align-items:center; gap:6px; background:var(--surface-2); color:var(--ink); border-radius:999px; padding:6px 14px; font-size:13.5px; font-weight:600; }
@@ -235,6 +235,10 @@ footer.site .foot-legal { margin-top:14px; font-size:12px; color:rgba(175,192,20
 <p>Bairro tradicional, com comércio consolidado na Rua da Mooca e acesso a estações de trem da CPTM. Tem empreendimentos do programa voltados a quem busca morar perto do centro sem abrir mão de infraestrutura de bairro já estabelecida.</p>
 <h2>Belém</h2>
 <p>Acesso facilitado à Zona Leste e ao Centro pela estação Belém do metrô (Linha 3-Vermelha). É uma região com opções do Minha Casa Minha Vida voltadas a famílias das faixas 2 e 3.</p>
+<h2>Tatuapé</h2>
+<p>Um dos bairros mais estruturados da Zona Leste, com comércio consolidado, shoppings e dupla opção de trilhos: a estação Tatuapé do metrô (Linha 3-Vermelha) e a estação Tatuapé da CPTM (Linha 11-Coral), que funcionam como integração entre as duas redes. Essa combinação costuma deixar o bairro mais concorrido e com preço por m² um pouco acima de outros pontos da região — ainda assim, aparecem lançamentos dentro das faixas do programa, normalmente nas bordas do bairro.</p>
+<h2>Penha</h2>
+<p>Atendido pela estação Penha do metrô (Linha 3-Vermelha), o bairro tem comércio de rua tradicional e é um dos pontos de referência da Zona Leste, com acesso relativamente rápido ao Centro. Tende a ter opções de entrada mais acessíveis que Tatuapé e Mooca, o que o torna um dos bairros mais procurados por quem está nas Faixas 1 e 2 do programa.</p>
 </section>
 
 <section>
@@ -245,6 +249,7 @@ footer.site .foot-legal { margin-top:14px; font-size:12px; color:rgba(175,192,20
 <li>A distância real até a estação de metrô ou trem mais próxima.</li>
 <li>O prazo estimado de entrega, quando o imóvel ainda está em construção.</li>
 </ul>
+<p class="note">Os empreendimentos disponíveis em cada bairro mudam com frequência, conforme o lançamento de novas fases pelas construtoras parceiras. Esta página descreve a região e a infraestrutura de transporte — a disponibilidade concreta de unidades é sempre confirmada no momento da simulação.</p>
 </section>
 
 <section>
@@ -263,7 +268,7 @@ footer.site .foot-legal { margin-top:14px; font-size:12px; color:rgba(175,192,20
 <div class="cta-band wrap">
 <div><h2>Quer ver as opções abertas na Zona Leste agora?</h2><p>Envie seu bairro de preferência no WhatsApp e confirmamos as opções disponíveis para o seu perfil.</p></div>
 <div class="cta-actions">
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20Minha%20Casa%20Minha%20Vida%20na%20Zona%20Leste%20e%20quero%20ver%20as%20op%C3%A7%C3%B5es%20dispon%C3%ADveis." onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20Minha%20Casa%20Minha%20Vida%20na%20Zona%20Leste%20e%20quero%20ver%20as%20op%C3%A7%C3%B5es%20dispon%C3%ADveis." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
 <a class="btn btn-ghost" href="/agendamento/">Agendar visita</a>
 </div>
 </div>
@@ -294,6 +299,7 @@ return 'direto / sem utm';
 }catch(e){ return 'origem indisponivel'; }
 }
 var aptoOrigem = getOrigem();
+window.__aptoOrigem = aptoOrigem;
 function pushNotify(titulo, msg){
 try{
 fetch('https://ntfy.sh/apto-leads-1aeb2ee3b8e6', {
@@ -303,10 +309,42 @@ body: msg
 });
 }catch(e){}
 }
+
+/* ===== Mensagem da simulacao conforme a origem (utm_source) ===== */
+var ORIGEM_MSG = { chatgpt: 'Vim pelo ChatGPT.', meta: 'Vim pelo Instagram/Facebook.' };
+function origemConhecida(){
+try{
+var raw = (new URLSearchParams(window.location.search).get('utm_source') || '').trim().toLowerCase();
+var key = '';
+if (raw === 'chatgpt' || raw === 'chatgpt.com') key = 'chatgpt';
+else if (raw === 'meta') key = 'meta';
+if (raw) { sessionStorage.setItem('apto_origem_key', key); }
+else { key = sessionStorage.getItem('apto_origem_key') || ''; }
+return ORIGEM_MSG[key] ? key : '';
+}catch(e){ return ''; }
+}
+var aptoOrigemKey = origemConhecida();
+window.__aptoOrigemKey = aptoOrigemKey;
+if (aptoOrigemKey) {
+document.querySelectorAll('a[data-wa-sim]').forEach(function(a){
+try{
+var u = new URL(a.getAttribute('href'));
+var t = u.searchParams.get('text') || '';
+a.setAttribute('href', u.origin + u.pathname + '?text=' + encodeURIComponent(t + ' ' + ORIGEM_MSG[aptoOrigemKey]));
+}catch(e){}
+});
+}
+
+/* ===== Clique em qualquer link do WhatsApp da pagina ===== */
 document.addEventListener('click', function(e){
 var a = e.target.closest('a[href*="wa.me"]');
 if (!a) return;
-pushNotify('Clique no WhatsApp - Apartamentando', 'Alguem clicou em um botao do WhatsApp no site. Origem: ' + aptoOrigem);
+var origem = window.__aptoOrigem || 'origem indisponivel';
+pushNotify('Clique no WhatsApp - Apartamentando', 'Alguem clicou em um botao do WhatsApp na pagina. Origem: ' + origem);
+if (a.hasAttribute('data-wa-sim')) {
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({ event: 'simular_whatsapp_click', origem_campanha: window.__aptoOrigemKey || 'padrao', origem_lead: origem });
+}
 }, true);
 })();
 </script>
