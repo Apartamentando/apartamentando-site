@@ -4,96 +4,95 @@ name: IndexNow
 # suportam o protocolo) sobre paginas HTML novas, alteradas, removidas ou
 # renomeadas, e sobre URLs que entraram/sairam do sitemap.xml.
 #
-# ATENCAO - investigacao de confiabilidade (round 2, apos o merge do PR #5):
-# o disparo automatico via workflow_run nao ocorreu apos o deploy do commit
-# 7d1b545 (verificado: mais de 6 minutos sem nenhuma nova execucao automatica
-# de IndexNow, so a execucao manual antiga continuava aparecendo). Investigando
-# via API (/repos/{owner}/{repo}/actions/workflows), o workflow
-# "pages build and deployment" deste repositorio tem path
-# "dynamic/pages/pages-build-deployment" - ou seja, e um workflow DINAMICO,
-# gerado internamente pelo GitHub para o build classico (nao baseado em
-# Actions) do GitHub Pages, e nao um workflow normal definido por um arquivo
-# .yml no repositorio. A entrega do evento que alimenta workflow_run para esse
-# tipo de workflow dinamico nao e garantida da mesma forma que para um
-# workflow comum - e e exatamente isso que explica por que, tanto no deploy
-# do PR #4 (sessao anterior) quanto no deploy do PR #5 (commit 7d1b545), o
-# disparo automatico nao aconteceu e precisou ser forcado manualmente.
+# HISTORICO DA INVESTIGACAO DE CONFIABILIDADE (rounds 1 e 2, apos o merge do
+# PR #5):
 #
-# Por isso este workflow agora tem TRES caminhos automaticos independentes,
-# do mais rapido (e menos confiavel neste repositorio) ao mais lento (e
-# garantido):
+# - Round 1: o disparo automatico via workflow_run nao ocorreu apos o deploy
+#   do commit 7d1b545 (verificado: mais de 6 minutos sem nenhuma nova
+#   execucao automatica). Investigando via API
+#   (/repos/{owner}/{repo}/actions/workflows), o workflow
+#   "pages build and deployment" deste repositorio tem path
+#   "dynamic/pages/pages-build-deployment" - e um workflow DINAMICO, gerado
+#   internamente pelo GitHub para o build classico (nao baseado em Actions)
+#   do GitHub Pages, nao um workflow normal definido por um arquivo .yml no
+#   repositorio. A entrega do evento que alimenta workflow_run para esse tipo
+#   de workflow dinamico nao e garantida da mesma forma que para um workflow
+#   comum - isso ja havia acontecido tambem no deploy do PR #4.
 #
-# 1) workflow_run - mantido porque, quando funciona, e o mais rapido (dispara
-#    segundos apos o deploy). Nao removemos so porque ele as vezes nao
-#    dispara; nao custa nada mante-lo como primeira tentativa.
-# 2) deployment_status - alternativa avaliada nesta rodada. O GitHub cria um
-#    Deployment real (environment "github-pages") para o build classico do
-#    Pages - e por isso a API de Deployments ja era usada com sucesso pelo
-#    disparo manual (workflow_dispatch) para descobrir o ultimo commit
-#    publicado. deployment_status e o evento que notifica quando o STATUS de
-#    um desses deployments muda (ex.: para "success") - em teoria deveria
-#    disparar de forma mais confiavel que workflow_run para este caso, por
-#    nao depender da modelagem de "workflow" dinamico do Pages, e sim da API
-#    de Deployments (generica, usada por qualquer integracao de deploy).
-#    NAO presumimos que isso vai funcionar neste repositorio - so adicionamos
-#    como mais uma tentativa, validada e sujeita as mesmas checagens de
-#    seguranca (ver job abaixo).
-# 3) schedule - fallback de confiabilidade, a cada 2 horas, fora do inicio da
-#    hora (minuto 23), para cobrir o caso de NENHUM dos dois eventos acima
-#    disparar. Roda sempre em modo "changed", busca o ultimo commit publicado
-#    via API de Deployments (mesma logica ja usada pelo disparo manual) e, se
-#    esse commit ja estiver marcado como notificado (tag
-#    indexnow-last-notified), encerra IMEDIATAMENTE sem chamar a API do
-#    IndexNow (ver "Resolver e validar commits" abaixo) - ou seja, na grande
-#    maioria das execucoes agendadas (quando workflow_run ou deployment_status
-#    ja deram conta do recado) este fallback so confirma que nao ha nada a
-#    fazer e termina, sem nenhuma chamada de rede ao IndexNow.
+# - Round 2 (auditoria ChatGPT sobre o PR #6): o trigger deployment_status
+#   proposto no round 1 foi REMOVIDO por decisao explicita - sua
+#   confiabilidade neste repositorio nunca foi comprovada, e ele adicionava
+#   complexidade (mais um tipo de payload a validar) sem beneficio
+#   demonstrado. A estrategia final usa so DOIS gatilhos automaticos:
 #
-# Como as tres fontes (workflow_run, deployment_status, schedule) podem, por
-# coincidencia, apontar para o MESMO deploy, a checagem de idempotencia
-# "commit ja notificado -> nao chama a API" descrita acima se aplica a
-# QUALQUER gatilho (nao so ao schedule) - entao mesmo que workflow_run E
-# deployment_status dispararem para o mesmo deploy, so a primeira execucao a
-# terminar de fato chama o IndexNow; a segunda ve a tag ja avancada e encerra
-# sem reenviar. O grupo de concorrencia (ver "concurrency" abaixo) garante que
-# essas execucoes rodem em sequencia (nunca em paralelo), para que essa
-# checagem funcione de forma confiavel.
+#   1) workflow_run - mantido como tentativa rapida (quando entrega o
+#      evento, dispara segundos apos o deploy). Nao e mais usado como fonte
+#      do SHA publicado (ver abaixo) - serve so como "sinal de que algo
+#      aconteceu", disparando a mesma consulta a API de Deployments que os
+#      outros gatilhos usam.
+#   2) schedule - fallback de confiabilidade, a cada 2 horas, fora do inicio
+#      da hora (minuto 23). Cobre o caso de workflow_run nao disparar.
 #
-# Tambem corrigimos, nesta rodada, um risco identificado: o script
-# scripts/indexnow_submit.py le o host (CNAME), a chave de validacao
-# (<chave>.txt) e o sitemap.xml ATUAL diretamente da arvore de trabalho (working
-# tree) do runner - nao de um commit especifico via "git show". Isso e
-# inofensivo quando o checkout ja esta fixado exatamente no commit publicado
-# (caso de workflow_run e deployment_status, via "ref:" do actions/checkout),
-# mas NAO era garantido no disparo manual nem no fallback agendado: nesses
-# dois casos o checkout usava o padrao (topo da branch no momento da
-# execucao), que pode estar A FRENTE do que o GitHub Pages ja publicou de
-# fato (um commit novo em main, ainda aguardando deploy). Corrigido com o novo
-# passo "Fixar working tree no commit publicado", que faz
-# "git checkout --force" exatamente no commit resolvido como publicado antes
-# de rodar o script, nos 4 tipos de evento - eliminando a possibilidade de
-# notificar o IndexNow com um sitemap/host/chave de uma versao que ainda nao
-# esta no ar.
+#   Em AMBOS os casos (e tambem no disparo manual), o commit considerado
+#   "publicado" vem SEMPRE da API de Deployments (environment
+#   "github-pages", ultimo deployment com status "success") - nunca mais se
+#   confia diretamente no head_sha de um payload de evento. Isso elimina uma
+#   fonte de verdade a menos para validar e torna os tres gatilhos
+#   consistentes entre si.
+#
+#   A ancestralidade do commit publicado e validada contra
+#   "refs/remotes/origin/main" (a referencia remota, atualizada pelo
+#   checkout com fetch-depth 0), nao mais contra a variavel GITHUB_SHA do
+#   runner - GITHUB_SHA reflete o commit do proprio contexto de execucao do
+#   workflow, que e um detalhe de implementacao do runner, nao
+#   necessariamente "o estado atual conhecido da main" de forma explicita e
+#   auditavel.
+#
+#   Separacao entre CODIGO confiavel e CONTEUDO publicado: o script
+#   scripts/indexnow_submit.py le o host (CNAME), a chave de validacao
+#   (<chave>.txt) e o sitemap.xml ATUAL diretamente da arvore de trabalho do
+#   runner, nao via "git show" num ref especifico. Por isso, antes de rodar
+#   o script, o passo "Fixar conteudo no commit publicado" faz o checkout
+#   completo do commit publicado (dados/conteudo = exatamente o que esta no
+#   ar), e IMEDIATAMENTE DEPOIS restaura o diretorio scripts/ a partir de
+#   refs/remotes/origin/main (codigo executado = sempre a versao revisada e
+#   mergeada na main, nunca um commit so porque a API de Deployments apontou
+#   para ele). Isso garante duas coisas ao mesmo tempo: (a) o sitemap/host/
+#   chave usados na comparacao e no envio sao sempre os do commit
+#   efetivamente publicado, mesmo quando a main ja avancou com commits ainda
+#   nao implantados; (b) a logica de automacao que roda e sempre a mais
+#   recente e confiavel da main, nunca potencialmente desatualizada ou de
+#   uma origem nao validada.
+#
+#   Eventos atrasados / fora de ordem: antes de decidir o que enviar, o
+#   workflow compara o commit publicado agora com o marcador
+#   indexnow-last-notified via ancestralidade (nao so igualdade):
+#     - publicado == marcador -> ja notificado, nada a fazer.
+#     - marcador e ancestral do publicado -> caso normal, ha algo novo.
+#     - publicado e ancestral do marcador (ou seja, o publicado agora e MAIS
+#       ANTIGO que o que ja foi notificado) -> evento atrasado: a API de
+#       Deployments respondeu com um deployment de sucesso mais antigo numa
+#       corrida com outro gatilho que ja processou um deploy mais novo. Nao
+#       envia nada, nao mexe no marcador (que ja esta correto, mais a
+#       frente), so registra o motivo como aviso.
+#     - nenhum e ancestral do outro (historicos divergentes) -> nao deveria
+#       acontecer em uso normal, mas por seguranca tambem nao envia nem
+#       mexe no marcador, so registra.
+#   Essa checagem NUNCA se aplica ao disparo manual (workflow_dispatch): uma
+#   execucao manual e sempre intencional - um reenvio completo (mode=all)
+#   ou uma recuperacao com base_sha explicito devem rodar de verdade, mesmo
+#   que o commit publicado ja esteja marcado como notificado.
 #
 # Disparo automatico (workflow_run): so depois que o deploy do GitHub Pages
 # ("pages build and deployment") TERMINA COM SUCESSO, na branch main, neste
 # MESMO repositorio. Isso garante que a notificacao ao IndexNow so acontece
-# quando a versao correspondente ja esta de fato no ar - nunca antes, nunca se
-# o deploy falhar, e nunca a partir de um workflow_run de um fork ou de outra
-# branch. Este workflow nao modifica nem depende da configuracao de
-# hospedagem do GitHub Pages, so observa a conclusao dela.
-#
-# Disparo automatico (deployment_status): so quando o status de um deployment
-# do environment "github-pages" muda para "success". O SHA vem diretamente do
-# payload do evento (github.event.deployment.sha), mas e revalidado (formato,
-# existencia como commit, ancestralidade com a main) com a mesma funcao usada
-# para validar valores informados manualmente - por ser um gatilho novo e
-# ainda pouco testado neste repositorio, preferimos nao confiar cegamente no
-# payload.
+# quando ha ao menos um deploy recem-concluido - nunca a partir de um
+# workflow_run de um fork ou de outra branch. Este workflow nao modifica nem
+# depende da configuracao de hospedagem do GitHub Pages, so observa a
+# conclusao dela.
 #
 # Disparo automatico (schedule): a cada 2 horas (fallback de confiabilidade,
-# ver acima). Usa a mesma logica de descoberta do disparo manual (API de
-# Deployments) e a mesma checagem de idempotencia.
+# ver acima).
 #
 # Disparo manual: workflow_dispatch - so pode ser executado a partir da propria
 # branch main. O HEAD usado NUNCA e "o topo atual da main" (que pode estar a
@@ -101,18 +100,20 @@ name: IndexNow
 # que falhou) - e sempre o commit do ULTIMO DEPLOY BEM-SUCEDIDO do GitHub Pages
 # (consultado via API de Deployments, environment "github-pages"). Se head_sha
 # for informado manualmente, e exigido que seja EXATAMENTE esse mesmo commit
-# publicado (alem de SHA completo valido, existente, e ancestral de main) -
-# nunca se aceita um valor arbitrario, mesmo que pareca valido. base_sha segue
-# validado (formato, existencia, ancestralidade com main) mas nao precisa ser
-# um commit publicado, ja que so serve de referencia para o diff/recuperacao.
+# publicado (alem de SHA completo valido, existente, e ancestral de
+# refs/remotes/origin/main) - nunca se aceita um valor arbitrario, mesmo que
+# pareca valido. base_sha segue validado (formato, existencia, ancestralidade
+# com a main) mas nao precisa ser um commit publicado, ja que so serve de
+# referencia para o diff/recuperacao.
 #
 # Recuperacao de falhas: o workflow mantem uma tag git "indexnow-last-notified"
 # apontando para o ultimo commit efetivamente notificado com sucesso.
 # - Essa tag so avanca quando o script termina em status "sent" ou
 # "nothing_to_notify" (nunca em erro de configuracao, sitemap invalido, chave
 # inacessivel, erro HTTP ou falha de rede) - entao a PROXIMA execucao
-# bem-sucedida (automatica, no proximo deploy, ou manual) automaticamente
-# cobre o intervalo que faltou, sem exigir edicao manual do conteudo do repo.
+# bem-sucedida (automatica, no proximo deploy/fallback, ou manual)
+# automaticamente cobre o intervalo que faltou, sem exigir edicao manual do
+# conteudo do repo.
 # - Antes de mover a tag, confirmamos que o novo commit e descendente do commit
 # atualmente marcado, para que uma execucao atrasada/fora de ordem nunca faca
 # a tag RETROCEDER.
@@ -121,18 +122,12 @@ name: IndexNow
 # tambem calcula e inclui URLs removidas/renomeadas desde esse marcador -
 # um reenvio completo do sitemap nunca descarta silenciosamente uma
 # notificacao de remocao ainda pendente.
-# - Quando o commit publicado resolvido ja e EXATAMENTE o commit marcado em
-# indexnow-last-notified, o workflow encerra sem chamar a API do IndexNow
-# (ver "Resolver e validar commits" abaixo) - util sobretudo para o fallback
-# agendado e para evitar chamadas duplicadas quando mais de um gatilho
-# automatico dispara para o mesmo deploy.
 
 on:
   workflow_run:
     workflows: ["pages build and deployment"]
     types:
       - completed
-  deployment_status: {}
   schedule:
     # Fallback de confiabilidade: a cada 2 horas, fora do inicio da hora.
     - cron: "23 */2 * * *"
@@ -157,7 +152,7 @@ on:
 
 permissions:
   contents: write # necessario so para mover a tag indexnow-last-notified apos sucesso
-  deployments: read # necessario para consultar qual foi o ultimo deploy bem-sucedido do GitHub Pages (workflow_dispatch, schedule)
+  deployments: read # necessario para consultar qual foi o ultimo deploy bem-sucedido do GitHub Pages
 
 concurrency:
   group: indexnow
@@ -168,37 +163,30 @@ jobs:
     runs-on: ubuntu-latest
     # So roda:
     # (a) em workflow_dispatch manual, ou
-    # (b) em schedule (fallback periodico - a checagem de idempotencia dentro
-    # do job decide se ha algo mesmo a fazer), ou
+    # (b) em schedule (fallback periodico), ou
     # (c) em workflow_run cuja publicacao terminou com sucesso, na branch main,
     # e que pertence a ESTE MESMO repositorio (nunca a um fork ou outro repo
-    # que por acaso tenha um workflow de mesmo nome), ou
-    # (d) em deployment_status cujo status mudou para sucesso no environment
-    # "github-pages" (o SHA do evento ainda e revalidado dentro do job - ver
-    # "Resolver e validar commits").
+    # que por acaso tenha um workflow de mesmo nome).
+    # Em qualquer um dos tres casos, o commit considerado "publicado" e
+    # sempre resolvido depois, via API de Deployments (ver passo
+    # "Determinar o commit publicado") - o evento so decide SE o job roda.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.repository.full_name == github.repository) ||
-      (github.event_name == 'deployment_status' &&
-      github.event.deployment_status.state == 'success' &&
-      github.event.deployment.environment == 'github-pages')
+      github.event.workflow_run.repository.full_name == github.repository)
     steps:
       - name: Checkout (historico completo)
         uses: actions/checkout@v4
         with:
-          # Para workflow_run/deployment_status, fixa o checkout exatamente no
-          # commit que o Pages de fato publicou (valor vindo do payload do
-          # evento, ja restrito acima a este repositorio/branch/sucesso - nao
-          # e texto livre de usuario). Para workflow_dispatch/schedule, deixa
-          # em branco por enquanto (checkout padrao da branch) - o passo
-          # "Fixar working tree no commit publicado", mais adiante, garante
-          # que a arvore de trabalho sera igual ao commit publicado de fato
-          # antes de rodar o script de submissao, independente do evento.
-          ref: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.head_sha) || (github.event_name == 'deployment_status' && github.event.deployment.sha) || '' }}
+          # Sem "ref:" explicito - sempre o checkout padrao (topo atual da
+          # branch main no momento da execucao). Esse checkout fornece o
+          # CODIGO confiavel (scripts/) que sera executado; o CONTEUDO
+          # (sitemap/host/chave) e fixado separadamente no commit
+          # efetivamente publicado pelo passo "Fixar conteudo no commit
+          # publicado", mais adiante.
           fetch-depth: 0 # historico completo: o commit base pode estar varios commits atras, e precisamos validar ancestralidade com a main
           fetch-tags: true
 
@@ -209,18 +197,15 @@ jobs:
 
       - name: Determinar o commit publicado em producao (GitHub Pages)
         id: deployed
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         shell: bash
-        # Roda em execucao manual e no fallback agendado - em workflow_run e
-        # deployment_status o SHA do proprio evento ja E o commit publicado
-        # (ou acabou de ter seu status alterado para sucesso), entao nao ha
-        # necessidade de consultar a API para esses dois casos.
-        # Consulta a API de Deployments do GitHub pelo deployment mais recente
-        # do environment "github-pages" cujo ultimo status seja "success", e
-        # usa o SHA desse deployment como a unica fonte de verdade de "o que
-        # esta publicado agora" - nunca o topo da branch no momento da
-        # execucao, que pode estar a frente de um deploy ainda em andamento,
-        # com falha, ou simplesmente nao disparado ainda.
+        # Roda SEMPRE, nos 3 tipos de evento - nenhum deles mais fornece o
+        # SHA publicado diretamente via payload. Consulta a API de
+        # Deployments do GitHub pelo deployment mais recente do environment
+        # "github-pages" cujo ultimo status seja "success", e usa o SHA
+        # desse deployment como a unica fonte de verdade de "o que esta
+        # publicado agora" - nunca o topo da branch no momento da execucao,
+        # que pode estar a frente de um deploy ainda em andamento, com
+        # falha, ou simplesmente nao disparado ainda.
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -244,17 +229,15 @@ jobs:
       - name: Resolver e validar commits (head/base), determinar modo
         id: vars
         shell: bash
-        # Todo valor que vem de fora (inputs do workflow_dispatch, payload do
-        # workflow_run/deployment_status) e passado por variavel de ambiente em
-        # vez de ser interpolado diretamente no corpo do script, e e validado
-        # antes de qualquer uso em comandos git - conforme as recomendacoes de
-        # hardening de seguranca do GitHub Actions para workflows que reagem a
-        # entradas dinamicas/de terceiros.
+        # Todo valor que vem de fora (inputs do workflow_dispatch) e passado
+        # por variavel de ambiente em vez de ser interpolado diretamente no
+        # corpo do script, e e validado antes de qualquer uso em comandos
+        # git - conforme as recomendacoes de hardening de seguranca do
+        # GitHub Actions para workflows que reagem a entradas dinamicas/de
+        # terceiros.
         env:
           EVENT_NAME: ${{ github.event_name }}
           CURRENT_REF_NAME: ${{ github.ref_name }}
-          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          DEPLOYMENT_STATUS_SHA: ${{ github.event.deployment.sha }}
           DEPLOYED_SHA: ${{ steps.deployed.outputs.sha }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
           INPUT_BASE_SHA: ${{ github.event.inputs.base_sha }}
@@ -263,10 +246,18 @@ jobs:
           set -euo pipefail
           SHA_RE='^[0-9a-f]{40}$'
 
-          # Confirma que o SHA informado e um SHA completo valido, existe como
-          # commit no repositorio, e pertence ao historico da main (ou seja, so
-          # aceita algo comprovadamente publicado em producao - nunca um SHA
-          # arbitrario, de outra branch, ou meramente "parecido").
+          if ! git rev-parse -q --verify refs/remotes/origin/main >/dev/null 2>&1; then
+            echo "::error::refs/remotes/origin/main nao encontrada apos o checkout - nao e possivel validar ancestralidade."
+            exit 1
+          fi
+          ORIGIN_MAIN="$(git rev-parse refs/remotes/origin/main)"
+
+          # Confirma que o SHA informado e um SHA completo valido, existe
+          # como commit no repositorio, e pertence ao historico de
+          # refs/remotes/origin/main (ou seja, so aceita algo comprovadamente
+          # publicavel - nunca um SHA arbitrario, de outra branch, ou
+          # meramente "parecido"). Validado contra a referencia remota
+          # atualizada, nao contra GITHUB_SHA.
           validate_sha_on_main() {
             local sha="$1" label="$2"
             if [[ ! "$sha" =~ $SHA_RE ]]; then
@@ -277,124 +268,144 @@ jobs:
               echo "::error::$label ($sha) nao existe como commit neste repositorio."
               exit 1
             fi
-            if ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null; then
-              echo "::error::$label ($sha) nao pertence ao historico da branch main (nao foi comprovadamente publicado)."
+            if ! git merge-base --is-ancestor "$sha" "$ORIGIN_MAIN" 2>/dev/null; then
+              echo "::error::$label ($sha) nao pertence ao historico de refs/remotes/origin/main (nao foi comprovadamente publicado)."
               exit 1
             fi
           }
 
-          case "$EVENT_NAME" in
-            workflow_dispatch)
-              if [ "$CURRENT_REF_NAME" != "main" ]; then
-                echo "::error::Execucao manual so e aceita a partir da branch main (branch atual: $CURRENT_REF_NAME)."
-                exit 1
-              fi
-              if [ -z "$DEPLOYED_SHA" ]; then
-                echo "::error::Nao foi possivel determinar o commit publicado em producao (etapa anterior falhou ou nao rodou)."
-                exit 1
-              fi
-              MODE="$INPUT_MODE"
-              # O HEAD da execucao manual e SEMPRE o commit do ultimo deploy
-              # bem-sucedido do GitHub Pages - nunca o topo da branch no momento
-              # do disparo. Se head_sha foi informado, serve so como uma
-              # confirmacao/trava extra: tem que bater exatamente com o que ja
-              # esta publicado, senao a execucao para com erro explicito em vez
-              # de seguir silenciosamente com um valor diferente.
-              HEAD="$DEPLOYED_SHA"
-              if [ -n "$INPUT_HEAD_SHA" ]; then
-                validate_sha_on_main "$INPUT_HEAD_SHA" "head_sha"
-                if [ "$INPUT_HEAD_SHA" != "$DEPLOYED_SHA" ]; then
-                  echo "::error::head_sha informado ($INPUT_HEAD_SHA) nao corresponde ao commit atualmente publicado em producao ($DEPLOYED_SHA). Deixe o campo em branco para usar o commit publicado automaticamente."
-                  exit 1
-                fi
-              fi
-              BASE=""
-              if [ -n "$INPUT_BASE_SHA" ]; then
-                validate_sha_on_main "$INPUT_BASE_SHA" "base_sha"
-                BASE="$INPUT_BASE_SHA"
-              fi
-              ;;
-            schedule)
-              # Fallback periodico: mesma logica de descoberta do disparo
-              # manual (API de Deployments), mas sempre em modo "changed" e
-              # sem inputs - existe exatamente para cobrir o caso de
-              # workflow_run e deployment_status nao dispararem para o
-              # workflow dinamico de Pages deste repositorio.
-              if [ -z "$DEPLOYED_SHA" ]; then
-                echo "::error::Nao foi possivel determinar o commit publicado em producao (etapa anterior falhou ou nao rodou)."
-                exit 1
-              fi
-              MODE="changed"
-              HEAD="$DEPLOYED_SHA"
-              BASE=""
-              ;;
-            deployment_status)
-              # O proprio evento ja traz o SHA do deployment, mas como e um
-              # gatilho novo e menos testado neste repositorio, validamos a
-              # ancestralidade com a main do mesmo jeito que validariamos um
-              # SHA informado manualmente, em vez de confiar cegamente no
-              # payload.
-              if [ -z "$DEPLOYMENT_STATUS_SHA" ]; then
-                echo "::error::Evento deployment_status sem SHA de deployment utilizavel."
-                exit 1
-              fi
-              validate_sha_on_main "$DEPLOYMENT_STATUS_SHA" "deployment_status sha"
-              MODE="changed"
-              HEAD="$DEPLOYMENT_STATUS_SHA"
-              BASE=""
-              ;;
-            *)
-              # workflow_run: ja garantido pelo "if" do job que e sucesso, main,
-              # e deste repositorio. O head_sha do evento e o SHA que o Pages
-              # efetivamente publicou.
-              MODE="changed"
-              HEAD="$WORKFLOW_RUN_HEAD_SHA"
-              BASE=""
-              ;;
-          esac
+          if [ -z "$DEPLOYED_SHA" ]; then
+            echo "::error::Nao foi possivel determinar o commit publicado em producao (etapa anterior falhou ou nao rodou)."
+            exit 1
+          fi
+          validate_sha_on_main "$DEPLOYED_SHA" "commit publicado (Deployments API)"
 
-          if [ -z "$BASE" ] && git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1; then
-            BASE="$(git rev-parse refs/tags/indexnow-last-notified)"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$CURRENT_REF_NAME" != "main" ]; then
+              echo "::error::Execucao manual so e aceita a partir da branch main (branch atual: $CURRENT_REF_NAME)."
+              exit 1
+            fi
+
+            MODE="$INPUT_MODE"
+            # O HEAD da execucao manual e SEMPRE o commit do ultimo deploy
+            # bem-sucedido do GitHub Pages - nunca o topo da branch no momento
+            # do disparo. Se head_sha foi informado, serve so como uma
+            # confirmacao/trava extra: tem que bater exatamente com o que ja
+            # esta publicado, senao a execucao para com erro explicito em vez
+            # de seguir silenciosamente com um valor diferente.
+            HEAD="$DEPLOYED_SHA"
+            if [ -n "$INPUT_HEAD_SHA" ]; then
+              validate_sha_on_main "$INPUT_HEAD_SHA" "head_sha"
+              if [ "$INPUT_HEAD_SHA" != "$DEPLOYED_SHA" ]; then
+                echo "::error::head_sha informado ($INPUT_HEAD_SHA) nao corresponde ao commit atualmente publicado em producao ($DEPLOYED_SHA). Deixe o campo em branco para usar o commit publicado automaticamente."
+                exit 1
+              fi
+            fi
+
+            BASE=""
+            if [ -n "$INPUT_BASE_SHA" ]; then
+              validate_sha_on_main "$INPUT_BASE_SHA" "base_sha"
+              BASE="$INPUT_BASE_SHA"
+            elif git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1; then
+              BASE="$(git rev-parse refs/tags/indexnow-last-notified)"
+            fi
+
+            if [ -z "$BASE" ]; then
+              echo "Nenhum marcador indexnow-last-notified encontrado e nenhum base_sha informado: tratando como primeiro envio (mode=all, sem enriquecimento de removidas)." >&2
+              MODE="all"
+            fi
+
+            # Execucao manual e sempre intencional - NUNCA aplicamos aqui o
+            # atalho de idempotencia "ja notificado, nao faz nada": se o
+            # usuario pediu mode=all (reenvio completo) ou passou base_sha
+            # explicito (recuperacao manual), a execucao roda de verdade,
+            # mesmo que HEAD seja igual ao marcador atual. O proprio script
+            # (scripts/indexnow_submit.py) ainda pode concluir
+            # "nothing_to_notify" se de fato nao houver URLs para enviar no
+            # intervalo pedido - isso e diferente de pular a chamada por
+            # atalho.
+            echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+            echo "base=$BASE" >> "$GITHUB_OUTPUT"
+            echo "effective_mode=$MODE" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-          if [ -z "$BASE" ]; then
-            echo "Nenhum marcador indexnow-last-notified encontrado: tratando como primeiro envio (mode=all, sem enriquecimento de removidas)." >&2
-            MODE="all"
+          # A partir daqui: so gatilhos automaticos (workflow_run, schedule).
+          HEAD="$DEPLOYED_SHA"
+
+          if ! git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1; then
+            # Primeiro envio - nunca houve marcador ainda.
+            echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+            echo "base=" >> "$GITHUB_OUTPUT"
+            echo "effective_mode=all" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-          # Se o commit publicado agora e EXATAMENTE o mesmo que ja esta
-          # marcado como notificado com sucesso, nao ha nada para comparar:
-          # encerra sem chamar a API do IndexNow. Importante agora que ha
-          # varios gatilhos automaticos independentes (workflow_run,
-          # deployment_status, schedule) que podem, por coincidencia, apontar
-          # para o mesmo deploy - so a primeira execucao a terminar realmente
-          # notifica; as demais veem a tag ja em dia e nao fazem nada.
-          if git rev-parse -q --verify refs/tags/indexnow-last-notified >/dev/null 2>&1 && [ "$HEAD" = "$(git rev-parse refs/tags/indexnow-last-notified)" ]; then
-            echo "Commit publicado ($HEAD) ja esta marcado como notificado (indexnow-last-notified) - nada a fazer, nenhuma chamada a API do IndexNow sera feita nesta execucao." >&2
-            MODE="skip"
+          TAG_SHA="$(git rev-parse refs/tags/indexnow-last-notified)"
+
+          if [ "$HEAD" = "$TAG_SHA" ]; then
+            echo "Commit publicado ($HEAD) ja esta marcado como notificado (indexnow-last-notified) - gatilho automatico, nada a fazer: nenhuma chamada a API do IndexNow sera feita." >&2
+            echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+            echo "base=$TAG_SHA" >> "$GITHUB_OUTPUT"
+            echo "effective_mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
+          if git merge-base --is-ancestor "$TAG_SHA" "$HEAD" 2>/dev/null; then
+            # Caso normal: o marcador e ancestral do commit publicado agora
+            # -> ha algo novo de fato para notificar.
+            echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+            echo "base=$TAG_SHA" >> "$GITHUB_OUTPUT"
+            echo "effective_mode=changed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git merge-base --is-ancestor "$HEAD" "$TAG_SHA" 2>/dev/null; then
+            # Evento atrasado: o commit publicado resolvido agora e mais
+            # ANTIGO que o marcador ja confirmado - por exemplo, a API de
+            # Deployments respondeu com um deployment de sucesso mais antigo
+            # numa corrida com outro gatilho que ja processou um deploy mais
+            # novo. Nao envia nada, nao mexe na tag (que ja esta mais a
+            # frente, corretamente), so registra o motivo.
+            echo "::warning::Evento atrasado: o commit publicado resolvido agora ($HEAD) e mais antigo que o marcador indexnow-last-notified atual ($TAG_SHA). Nenhuma URL sera enviada e o marcador nao sera alterado nesta execucao."
+            echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+            echo "base=$TAG_SHA" >> "$GITHUB_OUTPUT"
+            echo "effective_mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Nem um e ancestral do outro - historicos divergentes entre o
+          # marcador e o commit publicado agora. Nao deveria acontecer em
+          # uso normal (ambos vem do historico da main), mas por seguranca
+          # tratamos como inconclusivo: nao envia, nao mexe na tag, so
+          # registra.
+          echo "::warning::Relacao entre o commit publicado agora ($HEAD) e o marcador indexnow-last-notified ($TAG_SHA) e indeterminada (historicos divergentes). Por seguranca, nenhuma URL sera enviada e o marcador nao sera alterado nesta execucao."
           echo "head=$HEAD" >> "$GITHUB_OUTPUT"
-          echo "base=$BASE" >> "$GITHUB_OUTPUT"
-          echo "effective_mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "base=$TAG_SHA" >> "$GITHUB_OUTPUT"
+          echo "effective_mode=skip" >> "$GITHUB_OUTPUT"
 
-      - name: Fixar working tree no commit publicado
+      - name: Fixar conteudo no commit publicado, mantendo o script confiavel da main
         if: steps.vars.outputs.effective_mode != 'skip'
         shell: bash
         # scripts/indexnow_submit.py le o host (CNAME), a chave de validacao
         # (<chave>.txt) e o sitemap.xml ATUAL direto da arvore de trabalho do
-        # runner, nao via "git show" num ref especifico. O checkout inicial so
-        # fixa isso automaticamente para workflow_run/deployment_status (via
-        # "ref:" do actions/checkout); para workflow_dispatch/schedule o
-        # checkout usa o topo da branch no momento da execucao, que pode estar
-        # a frente do que o Pages publicou de fato. Este passo garante, para
-        # os 4 tipos de evento, que a arvore de trabalho e EXATAMENTE o commit
-        # resolvido como publicado antes de o script ler qualquer arquivo.
+        # runner, nao via "git show" num ref especifico. Por seguranca,
+        # separamos as duas preocupacoes: primeiro fixamos a arvore de
+        # trabalho INTEIRA (detached) no commit comprovadamente publicado
+        # (HEAD_SHA) - isso garante que sitemap/host/chave refletem
+        # exatamente o que esta no ar, mesmo que a main ja tenha avancado
+        # com commits ainda nao implantados. Em seguida, restauramos so o
+        # diretorio scripts/ a partir de refs/remotes/origin/main - o CODIGO
+        # executado e sempre a versao revisada/mergeada mais recente da
+        # main, nunca potencialmente uma versao antiga (ou, em tese,
+        # nao-confiavel) so porque a API de Deployments apontou para aquele
+        # commit como o publicado.
         env:
           HEAD_SHA: ${{ steps.vars.outputs.head }}
         run: |
           set -euo pipefail
-          git checkout --quiet --force "$HEAD_SHA" --
+          git checkout --quiet --force --detach "$HEAD_SHA"
+          git checkout --quiet refs/remotes/origin/main -- scripts/
 
       - name: Submeter URLs ao IndexNow (sitemap completo)
         id: submit_all
@@ -431,7 +442,7 @@ jobs:
         run: |
           if [ "$EFFECTIVE_MODE" = "skip" ]; then
             STATUS="nothing_to_notify"
-            echo "Commit ja estava notificado (marcador indexnow-last-notified em dia) - nenhuma chamada a API do IndexNow foi feita nesta execucao." >&2
+            echo "Nenhuma chamada a API do IndexNow foi feita nesta execucao (ja notificado ou evento atrasado/indeterminado - ver passo anterior para o motivo exato)." >&2
           else
             STATUS="${STATUS_ALL:-$STATUS_CHANGED}"
           fi
