@@ -8,7 +8,9 @@ A Apartamentando faz intermediação imobiliária, com foco em lançamentos e ap
 - [Início](https://www.apartamentando.com.br/): programa Minha Casa Minha Vida, etapas, regiões, documentos e perguntas frequentes
 - [Como funciona o Minha Casa Minha Vida](https://www.apartamentando.com.br/minha-casa-minha-vida/como-funciona/): faixas de renda, financiamento, uso do FGTS e passo a passo
 - [Minha Casa Minha Vida 2027: Novas Regras](https://www.apartamentando.com.br/minha-casa-minha-vida/regras-2027/): o que muda a partir de janeiro de 2027 (tetos de imóvel, juros e participação do FGTS — as faixas de renda e o subsídio federal não mudam), regras vigentes x futuras, e diferenças entre MCMV, HIS, HMP e Casa Paulista
-- [Minha Casa Minha Vida na Zona Leste](https://www.apartamentando.com.br/minha-casa-minha-vida/zona-leste/): Mooca, Belém, Tatuapé e Penha
+- [Minha Casa Minha Vida na Zona Leste](https://www.apartamentando.com.br/minha-casa-minha-vida/zona-leste/): Carrão, Itaquera, Vila Formosa, Itaim Paulista, Vila Prudente, Artur Alvim, Vila Matilde, José Bonifácio, São Mateus, Guaianases, Mooca, Belém, Tatuapé e Penha
+- [Minha Casa Minha Vida na Zona Sul](https://www.apartamentando.com.br/minha-casa-minha-vida/zona-sul/): Santo Amaro, Socorro, Campo Limpo, Sacomã, Ipiranga, Cidade Ademar e Jardim São Luís
+- [Minha Casa Minha Vida no Centro](https://www.apartamentando.com.br/minha-casa-minha-vida/centro/): Santa Cecília, Bom Retiro, Liberdade e Cambuci
 - [Subsídio do Minha Casa Minha Vida](https://www.apartamentando.com.br/minha-casa-minha-vida/subsidio/): o que é, quem costuma ter acesso e como é aplicado
 - [FGTS e documentação](https://www.apartamentando.com.br/minha-casa-minha-vida/fgts-e-documentacao/): como usar o FGTS e quais documentos costumam ser pedidos
 - [Sobre a Apartamentando](https://www.apartamentando.com.br/sobre/): quem somos, como trabalhamos e onde atendemos
