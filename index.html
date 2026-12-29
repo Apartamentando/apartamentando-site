@@ -80,9 +80,14 @@ fbq('track', 'PageView');
 "image": "https://www.apartamentando.com.br/img/og-image.png",
 "telephone": "+5511961409964",
 "priceRange": "$$",
-"description": "Imobiliária especializada em apartamentos novos pelo programa Minha Casa Minha Vida em São Paulo, Grande São Paulo e ABCD.",
+"description": "Imobiliária especializada em apartamentos novos pelo programa Minha Casa Minha Vida em toda São Paulo, com destaque para a Zona Leste, a Zona Sul e o Centro, além da Grande São Paulo e do ABCD.",
 "areaServed": [
 {"@type": "City", "name": "São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Leste de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Sul de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Centro de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Oeste de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Norte de São Paulo"},
 {"@type": "AdministrativeArea", "name": "Grande São Paulo"},
 {"@type": "AdministrativeArea", "name": "ABCD"},
 {"@type": "Neighborhood", "name": "Mooca"},
@@ -142,10 +147,18 @@ fbq('track', 'PageView');
   },
   {
    "@type": "Question",
+   "name": "A Apartamentando atende toda a cidade de São Paulo?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. Somos especialistas em Minha Casa Minha Vida em toda São Paulo, com destaque para a Zona Leste, a Zona Sul e o Centro, sem deixar de atender as demais regiões, a Grande São Paulo e o ABCD. Envie o bairro do seu interesse no WhatsApp para solicitar uma busca personalizada."
+   }
+  },
+  {
+   "@type": "Question",
    "name": "Tem apartamento Minha Casa Minha Vida na Mooca?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Sim. Há empreendimentos do programa na Mooca e no entorno, perto do comércio da Rua da Mooca e de estações de trem. Envie seu perfil no WhatsApp para ver as opções do bairro."
+    "text": "A Mooca costuma ter empreendimentos do programa, perto do comércio da Rua da Mooca e de estações de trem — mas a disponibilidade muda com frequência. Envie seu perfil no WhatsApp para confirmarmos as opções abertas no bairro."
    }
   },
   {
@@ -153,7 +166,7 @@ fbq('track', 'PageView');
    "name": "Tem apartamento Minha Casa Minha Vida no Belém?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Sim. O Belém tem opções do programa, com acesso fácil à Zona Leste e ao Centro pela estação Belém do metrô. Fale no WhatsApp para ver os empreendimentos disponíveis."
+    "text": "O Belém costuma ter opções do programa, com acesso fácil à Zona Leste e ao Centro pela estação Belém do metrô — mas a disponibilidade muda com frequência. Fale no WhatsApp para confirmarmos os empreendimentos abertos no momento."
    }
   }
  ]
@@ -432,6 +445,9 @@ padding: 18px 18px 14px; box-shadow: var(--shadow);
 .map-caption {
 text-align: center; font-size: 12px; color: #6B6555; margin: 10px 0 2px; letter-spacing: 0.01em;
 }
+.neighborhoods-panel { margin-top: 24px; display: grid; gap: 20px; }
+.neighborhood-group h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.priority-tag { font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--orange-ink); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; }
 
 /* Credibility */
 .cred-row {
@@ -822,7 +838,8 @@ Simular no WhatsApp
 <section class="wrap" id="regioes">
 <div class="section-head">
 <div class="eyebrow">Onde atendemos</div>
-<h2>Empreendimentos MCMV em São Paulo, Grande SP e ABCD.</h2>
+<h2>Especialistas em Minha Casa Minha Vida em toda São Paulo.</h2>
+<p>Atendemos toda a Capital, com destaque para a Zona Leste, a Zona Sul e o Centro — sem deixar de atender as demais regiões, a Grande São Paulo e o ABCD.</p>
 </div>
 <div class="regions-panel">
 <div class="map-card">
@@ -854,11 +871,46 @@ Simular no WhatsApp
 <span class="chip"><span class="dotc" style="background:#8C6BAE"></span>Zona Oeste</span>
 </div>
 <div class="chip-row chip-row-extra">
+<span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>Centro</span>
 <span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>Grande SP</span>
 <span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>ABCD</span>
 </div>
-<p class="region-note">Atendemos toda a Capital, a Grande São Paulo e o ABCD, com várias construtoras do programa. Na Zona Leste há opções na Mooca, no Belém, no Tatuapé e na Penha, entre outros bairros. Muitos empreendimentos ficam a poucos minutos do metrô e do trem. Envie seu bairro no WhatsApp e confirmamos as opções da região.</p>
+<p class="region-note">Trabalhamos com várias construtoras do programa em toda a cidade. Veja abaixo os bairros em que você pode solicitar uma busca personalizada — a disponibilidade concreta de unidades é sempre confirmada no momento da simulação.</p>
 </div>
+</div>
+
+<div class="neighborhoods-panel">
+<div class="neighborhood-group">
+<h3>Zona Leste <span class="priority-tag">Destaque</span></h3>
+<div class="chip-row">
+<span class="chip">Carrão</span><span class="chip">Penha</span><span class="chip">Itaquera</span><span class="chip">Vila Formosa</span><span class="chip">Itaim Paulista</span><span class="chip">Vila Prudente</span><span class="chip">Artur Alvim</span><span class="chip">Vila Matilde</span><span class="chip">José Bonifácio</span><span class="chip">São Mateus</span><span class="chip">Guaianases</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Zona Sul</h3>
+<div class="chip-row">
+<span class="chip">Santo Amaro</span><span class="chip">Socorro</span><span class="chip">Ipiranga</span><span class="chip">Sacomã</span><span class="chip">Campo Limpo</span><span class="chip">Cidade Ademar</span><span class="chip">Jardim São Luís</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Centro</h3>
+<div class="chip-row">
+<span class="chip">Santa Cecília</span><span class="chip">Bom Retiro</span><span class="chip">Liberdade</span><span class="chip">Cambuci</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Zona Oeste</h3>
+<div class="chip-row">
+<span class="chip">Lapa</span><span class="chip">Jaguaré</span><span class="chip">Barra Funda</span><span class="chip">Butantã</span><span class="chip">Rio Pequeno</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Zona Norte e Noroeste</h3>
+<div class="chip-row">
+<span class="chip">Pirituba</span><span class="chip">Freguesia do Ó</span><span class="chip">Limão</span><span class="chip">Vila Guilherme</span>
+</div>
+</div>
+<p class="region-note">Não encontrou seu bairro na lista? Atendemos outras regiões da cidade também — envie o nome do seu bairro no WhatsApp e confirmamos a disponibilidade para o seu perfil.</p>
 </div>
 </section>
 
@@ -1031,12 +1083,16 @@ Baixar lista completa no WhatsApp
 <p class="a">Não. A simulação e o acompanhamento são gratuitos. A imobiliária é remunerada pela construtora na venda, sem custo adicional para você.</p>
 </details>
 <details class="faq">
+<summary>A Apartamentando atende toda a cidade de São Paulo?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Sim. Somos especialistas em Minha Casa Minha Vida em toda São Paulo, com destaque para a Zona Leste, a Zona Sul e o Centro, sem deixar de atender as demais regiões, a Grande São Paulo e o ABCD. Envie o bairro do seu interesse no WhatsApp para solicitar uma busca personalizada.</p>
+</details>
+<details class="faq">
 <summary>Tem apartamento Minha Casa Minha Vida na Mooca?<span class="plus" aria-hidden="true">+</span></summary>
-<p class="a">Sim. Há empreendimentos do programa na Mooca e no entorno, perto do comércio da Rua da Mooca e de estações de trem. Envie seu perfil no WhatsApp para ver as opções do bairro.</p>
+<p class="a">A Mooca costuma ter empreendimentos do programa, perto do comércio da Rua da Mooca e de estações de trem — mas a disponibilidade muda com frequência. Envie seu perfil no WhatsApp para confirmarmos as opções abertas no bairro.</p>
 </details>
 <details class="faq">
 <summary>Tem apartamento Minha Casa Minha Vida no Belém?<span class="plus" aria-hidden="true">+</span></summary>
-<p class="a">Sim. O Belém tem opções do programa, com acesso fácil à Zona Leste e ao Centro pela estação Belém do metrô. Fale no WhatsApp para ver os empreendimentos disponíveis.</p>
+<p class="a">O Belém costuma ter opções do programa, com acesso fácil à Zona Leste e ao Centro pela estação Belém do metrô — mas a disponibilidade muda com frequência. Fale no WhatsApp para confirmarmos os empreendimentos abertos no momento.</p>
 </details>
 </div>
 </section>
