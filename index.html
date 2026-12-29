@@ -80,9 +80,14 @@ fbq('track', 'PageView');
 "image": "https://www.apartamentando.com.br/img/og-image.png",
 "telephone": "+5511961409964",
 "priceRange": "$$",
-"description": "Imobiliária especializada em apartamentos novos pelo programa Minha Casa Minha Vida em São Paulo, Grande São Paulo e ABCD.",
+"description": "Imobiliária especializada em apartamentos novos pelo programa Minha Casa Minha Vida em toda a cidade de São Paulo, com prioridade comercial na Zona Leste, na Grande São Paulo e no ABCD.",
 "areaServed": [
 {"@type": "City", "name": "São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Leste de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Sul de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Centro de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Oeste de São Paulo"},
+{"@type": "AdministrativeArea", "name": "Zona Norte de São Paulo"},
 {"@type": "AdministrativeArea", "name": "Grande São Paulo"},
 {"@type": "AdministrativeArea", "name": "ABCD"},
 {"@type": "Neighborhood", "name": "Mooca"},
@@ -138,6 +143,14 @@ fbq('track', 'PageView');
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Não. A simulação e o acompanhamento são gratuitos. A imobiliária é remunerada pela construtora na venda, sem custo adicional para você."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "A Apartamentando atende toda a cidade de São Paulo?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. Atendemos toda a Capital, com prioridade comercial na Zona Leste, seguida pela Zona Sul e pelo Centro, sem deixar de atender as demais regiões, a Grande São Paulo e o ABCD. Envie o bairro do seu interesse no WhatsApp para solicitar uma busca personalizada."
    }
   },
   {
@@ -432,6 +445,9 @@ padding: 18px 18px 14px; box-shadow: var(--shadow);
 .map-caption {
 text-align: center; font-size: 12px; color: #6B6555; margin: 10px 0 2px; letter-spacing: 0.01em;
 }
+.neighborhoods-panel { margin-top: 24px; display: grid; gap: 20px; }
+.neighborhood-group h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.priority-tag { font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--orange-ink); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; }
 
 /* Credibility */
 .cred-row {
@@ -822,7 +838,8 @@ Simular no WhatsApp
 <section class="wrap" id="regioes">
 <div class="section-head">
 <div class="eyebrow">Onde atendemos</div>
-<h2>Empreendimentos MCMV em São Paulo, Grande SP e ABCD.</h2>
+<h2>Minha Casa Minha Vida em toda a cidade de São Paulo, com prioridade na Zona Leste.</h2>
+<p>Atendemos toda a Capital, com prioridade comercial na Zona Leste — seguida, nesta primeira fase, pela Zona Sul e pelo Centro — sem deixar de atender as demais regiões, a Grande São Paulo e o ABCD.</p>
 </div>
 <div class="regions-panel">
 <div class="map-card">
@@ -854,11 +871,46 @@ Simular no WhatsApp
 <span class="chip"><span class="dotc" style="background:#8C6BAE"></span>Zona Oeste</span>
 </div>
 <div class="chip-row chip-row-extra">
+<span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>Centro</span>
 <span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>Grande SP</span>
 <span class="chip chip-outline"><span class="dotc" style="background:var(--ink-soft)"></span>ABCD</span>
 </div>
-<p class="region-note">Atendemos toda a Capital, a Grande São Paulo e o ABCD, com várias construtoras do programa. Na Zona Leste há opções na Mooca, no Belém, no Tatuapé e na Penha, entre outros bairros. Muitos empreendimentos ficam a poucos minutos do metrô e do trem. Envie seu bairro no WhatsApp e confirmamos as opções da região.</p>
+<p class="region-note">O escritório no Tatuapé é uma referência de atendimento presencial, mas não limita nossa atuação: trabalhamos com várias construtoras do programa em toda a cidade. Veja abaixo os bairros em que você pode solicitar uma busca personalizada — a disponibilidade concreta de unidades é sempre confirmada no momento da simulação.</p>
 </div>
+</div>
+
+<div class="neighborhoods-panel">
+<div class="neighborhood-group">
+<h3>Zona Leste <span class="priority-tag">Prioridade comercial</span></h3>
+<div class="chip-row">
+<span class="chip">Carrão</span><span class="chip">Penha</span><span class="chip">Itaquera</span><span class="chip">Vila Formosa</span><span class="chip">Vila Prudente</span><span class="chip">Artur Alvim</span><span class="chip">Vila Matilde</span><span class="chip">José Bonifácio</span><span class="chip">São Mateus</span><span class="chip">Guaianases</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Zona Sul</h3>
+<div class="chip-row">
+<span class="chip">Santo Amaro</span><span class="chip">Socorro</span><span class="chip">Ipiranga</span><span class="chip">Sacomã</span><span class="chip">Campo Limpo</span><span class="chip">Cidade Ademar</span><span class="chip">Jardim São Luís</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Centro</h3>
+<div class="chip-row">
+<span class="chip">Santa Cecília</span><span class="chip">Bom Retiro</span><span class="chip">Liberdade</span><span class="chip">Cambuci</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Zona Oeste</h3>
+<div class="chip-row">
+<span class="chip">Lapa</span><span class="chip">Jaguaré</span><span class="chip">Barra Funda</span><span class="chip">Butantã</span><span class="chip">Rio Pequeno</span>
+</div>
+</div>
+<div class="neighborhood-group">
+<h3>Zona Norte e Noroeste</h3>
+<div class="chip-row">
+<span class="chip">Pirituba</span><span class="chip">Freguesia do Ó</span><span class="chip">Limão</span><span class="chip">Vila Guilherme</span>
+</div>
+</div>
+<p class="region-note">Não encontrou seu bairro na lista? Atendemos outras regiões da cidade também — envie o nome do seu bairro no WhatsApp e confirmamos a disponibilidade para o seu perfil.</p>
 </div>
 </section>
 
@@ -1029,6 +1081,10 @@ Baixar lista completa no WhatsApp
 <details class="faq">
 <summary>Tem algum custo para falar com a Apartamentando?<span class="plus" aria-hidden="true">+</span></summary>
 <p class="a">Não. A simulação e o acompanhamento são gratuitos. A imobiliária é remunerada pela construtora na venda, sem custo adicional para você.</p>
+</details>
+<details class="faq">
+<summary>A Apartamentando atende toda a cidade de São Paulo?<span class="plus" aria-hidden="true">+</span></summary>
+<p class="a">Sim. Atendemos toda a Capital, com prioridade comercial na Zona Leste, seguida pela Zona Sul e pelo Centro, sem deixar de atender as demais regiões, a Grande São Paulo e o ABCD. Envie o bairro do seu interesse no WhatsApp para solicitar uma busca personalizada.</p>
 </details>
 <details class="faq">
 <summary>Tem apartamento Minha Casa Minha Vida na Mooca?<span class="plus" aria-hidden="true">+</span></summary>
