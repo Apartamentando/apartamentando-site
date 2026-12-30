@@ -38,6 +38,20 @@
   /* Aliases usados pelas páginas internas (mesmo valor, outro nome). */
   --navy: var(--navy-band);
   --navy-2: var(--navy-band-2);
+
+  /* Tokens de acessibilidade (pendências identificadas na auditoria do
+     PR #9): --border (ink a 16% de opacidade) é decorativo e não atinge
+     3:1 quando usado como borda de campo de formulário sobre --paper, já
+     que ambos compartilham a mesma cor base. --control-border usa
+     --ink-soft em opacidade total (6,4:1 claro / 8,6:1 escuro vs. --paper)
+     para que inputs/selects/textareas sejam identificáveis sem depender
+     só do foco. --focus-ring usa --orange-ink (7,9:1 claro / 12,3:1
+     escuro vs. --paper) para o indicador de foco padrão do site em
+     elementos sobre fundo --paper/--surface; elementos sobre o azul-
+     marinho (cabeçalho, CTA final, rodapé) continuam usando --gold, que
+     já tinha contraste adequado contra o navy nos dois temas. */
+  --control-border: var(--ink-soft);
+  --focus-ring: var(--orange-ink);
 }
 
 :root[data-theme="dark"] {
