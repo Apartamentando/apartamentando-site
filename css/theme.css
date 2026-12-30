@@ -58,10 +58,16 @@
    space-between} funcionando com a marca de um lado e os controles do outro. */
 .bar-right { display: flex; align-items: center; gap: 10px; }
 
-/* Seletor de tema (sol/lua) — compartilhado por todas as páginas. */
+/* Seletor de tema (sol/lua) — compartilhado por todas as páginas.
+   padding/margin/font/line-height são redefinidos explicitamente para que
+   o botão nunca herde estilos de um seletor genérico "button" já existente
+   em alguma página (ex.: o botão de envio do formulário em /agendamento/,
+   que define padding:15px 20px e font-size:16px) — sem isso, o padding
+   herdado reduz a área útil do ícone dentro da caixa de 38x38px. */
 .theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; border-radius: 10px;
+  margin: 0; padding: 0; font: inherit; font-size: 0; line-height: 1;
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--on-navy); cursor: pointer; flex-shrink: 0;
 }
