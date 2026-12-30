@@ -1,0 +1,96 @@
+/*
+ * Apartamentando — tokens de tema (claro/escuro)
+ * Arquivo centralizado, compartilhado por todas as páginas públicas.
+ *
+ * Tema claro é o padrão em TODA primeira visita, independentemente da
+ * preferência do sistema operacional do visitante (prefers-color-scheme
+ * não é usado para decidir o tema automaticamente). O tema escuro só é
+ * aplicado quando o visitante escolhe explicitamente pelo seletor no
+ * cabeçalho (sol/lua); a escolha é lembrada via localStorage
+ * ("apto-theme") e aplicada antes da primeira pintura da página por um
+ * pequeno script inline no <head> de cada página (ver theme-init.js /
+ * snippet inline), evitando flash do tema errado.
+ *
+ * Cores institucionais (azul-marinho do cabeçalho/rodapé e laranja dos
+ * CTAs) permanecem as mesmas nos dois temas — só o fundo, as superfícies
+ * de cartão e a tinta de texto mudam.
+ */
+
+:root {
+  --paper: #F4F0E4;
+  --surface: #FFFFFF;
+  --surface-2: #EAE3D2;
+  --ink: #1D1B15;
+  --ink-soft: #5B5648;
+  --border: rgba(29, 27, 21, 0.16);
+  --orange: #E4732E;
+  --orange-ink: #7A3410;
+  --gold: #E9A93A;
+  --green: #3F7D5C;
+  --green-ink: #1E3F2C;
+  --navy-band: #0E2137;
+  --navy-band-2: #16324D;
+  --on-navy: #F3EFE3;
+  --on-navy-soft: #AFC0CE;
+  --shadow: 0 18px 40px -22px rgba(14, 33, 55, 0.35);
+  color-scheme: light;
+
+  /* Aliases usados pelas páginas internas (mesmo valor, outro nome). */
+  --navy: var(--navy-band);
+  --navy-2: var(--navy-band-2);
+}
+
+:root[data-theme="dark"] {
+  --paper: #0F1D2C;
+  --surface: #15263A;
+  --surface-2: #1C3049;
+  --ink: #F0ECE1;
+  --ink-soft: #ADBAC7;
+  --border: rgba(240, 236, 225, 0.16);
+  --orange-ink: #FBD4B8;
+  --green-ink: #C9E3D4;
+  --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+/* Agrupa o seletor de tema com outros controles do cabeçalho (ex.: o link
+   "Voltar ao site" das páginas internas), mantendo .bar{justify-content:
+   space-between} funcionando com a marca de um lado e os controles do outro. */
+.bar-right { display: flex; align-items: center; gap: 10px; }
+
+/* Seletor de tema (sol/lua) — compartilhado por todas as páginas.
+   padding/margin/font/line-height são redefinidos explicitamente para que
+   o botão nunca herde estilos de um seletor genérico "button" já existente
+   em alguma página (ex.: o botão de envio do formulário em /agendamento/,
+   que define padding:15px 20px e font-size:16px) — sem isso, o padding
+   herdado reduz a área útil do ícone dentro da caixa de 38x38px. */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  margin: 0; padding: 0; font: inherit; font-size: 0; line-height: 1;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--on-navy); cursor: pointer; flex-shrink: 0;
+}
+.theme-toggle:hover, .theme-toggle:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
+.theme-toggle svg { display: block; width: 18px; height: 18px; }
+.theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+/* Em telas muito estreitas, o cabeçalho simples das páginas internas
+   (marca + "Voltar ao site" + seletor de tema) não cabe com o nome da
+   marca por extenso ao lado do logotipo. Abaixo de 380px, mantém-se só
+   o logotipo (o link para a home continua o mesmo); o nome da marca
+   segue presente no <title> e no restante da página. */
+@media (max-width: 380px) {
+  .brand-text { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .theme-toggle svg { transition: none !important; }
+}
