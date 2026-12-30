@@ -609,6 +609,16 @@ section[id] { scroll-margin-top: 84px; }
 .hero-link:hover { text-decoration-color: var(--gold); }
 .wa-float { transition: opacity .2s ease, transform .2s ease; }
 .wa-float.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
+/* Botões flutuantes (WhatsApp/Instagram) ficam sobre conteúdo variável ao
+   rolar a página, então um indicador de foco de cor única não garante 3:1
+   contra qualquer fundo. Indicador de duas cores (anel claro + anel escuro
+   concêntricos): sempre há um dos dois anéis com contraste suficiente,
+   qualquer que seja o conteúdo atrás do botão. */
+.wa-float:focus-visible, .ig-float:focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #08240F, 0 14px 30px -12px rgba(0,0,0,0.5);
+}
 @media (max-width: 640px) {
   .hero-actions { flex-wrap: wrap; gap: 6px 14px; }
   .hero-actions .btn-cta { flex: 1 1 100%; justify-content: center; }
