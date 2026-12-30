@@ -88,13 +88,14 @@ main { padding:28px 20px 56px; }
 .row { display:flex; gap:16px; flex-wrap:wrap; }
 .field { flex:1 1 220px; display:flex; flex-direction:column; gap:6px; margin-bottom:18px; min-width:0; }
 label, legend { font-size:14px; font-weight:600; color:var(--ink-soft); }
-input[type=text],input[type=tel],input[type=date],select,textarea { width:100%; font:inherit; font-size:16px; padding:11px 14px; border-radius:10px; border:1px solid var(--border); background:var(--paper); color:var(--ink); min-height:48px; }
+input[type=text],input[type=tel],input[type=date],select,textarea { width:100%; font:inherit; font-size:16px; padding:11px 14px; border-radius:10px; border:1px solid var(--control-border); background:var(--paper); color:var(--ink); min-height:48px; }
 textarea { resize:vertical; }
-:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+header :focus-visible, .intro :focus-visible, footer :focus-visible { outline-color: var(--gold); }
 fieldset { border:0; margin:0 0 18px; padding:0; }
 legend { margin-bottom:8px; padding:0; }
 .options { display:flex; gap:12px; flex-wrap:wrap; }
-.option { flex:1 1 220px; display:flex; gap:10px; align-items:center; border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; color:var(--ink); font-weight:500; }
+.option { flex:1 1 220px; display:flex; gap:10px; align-items:center; border:1px solid var(--control-border); border-radius:12px; padding:14px; cursor:pointer; color:var(--ink); font-weight:500; }
 .option input, .consent input { width:20px; height:20px; accent-color:var(--orange); flex:0 0 auto; margin:0; }
 .consent { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin-bottom:20px; cursor:pointer; }
 .hint { font-size:12.5px; color:var(--ink-soft); }
