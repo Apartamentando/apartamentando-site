@@ -257,7 +257,8 @@ text-decoration: none; border: 1px solid transparent; cursor: pointer;
 transition: transform .15s ease, box-shadow .15s ease;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+header .btn:focus-visible, .hero-band .btn:focus-visible, .final-cta .btn:focus-visible, footer .btn:focus-visible { outline-color: var(--gold); }
 .btn-cta {
 background: linear-gradient(180deg, #F0904F, var(--orange));
 color: #29140A; box-shadow: 0 10px 24px -10px rgba(228,115,46,0.65);
@@ -332,6 +333,16 @@ background: rgba(255,255,255,0.04); padding: 16px 18px; display: flex; flex-dire
 .stat-cell .value { font-size: 21px; font-weight: 600; color: var(--on-navy); }
 .stat-cell .value .mono { font-size: 20px; }
 .stat-note { font-size: 12.5px; line-height: 1.5; color: var(--on-navy-soft); margin-top: 8px; max-width: 52ch; }
+.hero-reassurance { font-size: 13.5px; color: var(--on-navy-soft); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+.hero-reassurance svg { flex-shrink: 0; }
+
+/* Padrão reutilizável de card de guia (usado em #guias) — pensado para ser
+   reaproveitado em futuras páginas de bairro/seções que listem conteúdo
+   relacionado, mantendo a mesma hierarquia visual (título do .doc-card,
+   descrição em .guide-desc, link de ação em .guide-link). */
+.guide-desc { color: var(--ink-soft); font-size: 14.5px; margin-top: 8px; }
+.guide-link-wrap { margin-top: 12px; }
+.guide-link { font-weight: 600; text-decoration: underline; }
 
 .broker-line {
 display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--on-navy-soft);
@@ -695,6 +706,7 @@ Simular no WhatsApp
 </a>
 <a class="hero-link" href="#como-funciona">Ver como funciona</a>
 </div>
+<p class="hero-reassurance"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Atendimento direto com a Apartamentando, sem plantão de vendas.</p>
 
 <div class="stat-strip">
 <div class="stat-cell"><span class="label">RENDA FAMILIAR A PARTIR DE</span><span class="value mono">R$ 3.500</span></div>
@@ -889,7 +901,7 @@ Simular no WhatsApp
 <div class="cred-item"><div class="value mono">R$0</div><div class="label">custo da simulação e da consultoria</div></div>
 </div>
 <div class="creci-box">
-Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária independente, atuando com múltiplas construtoras aderentes ao programa Minha Casa Minha Vida.
+Apartamentando — Imobiliária, CRECI-J 053.066-J. Consultoria imobiliária independente, atuando com múltiplas construtoras aderentes ao programa Minha Casa Minha Vida. Prefere conversar pessoalmente? <a href="/agendamento/" style="font-weight:600;text-decoration:underline;">Agende um atendimento presencial</a>.
 </div>
 </section>
 
@@ -1069,38 +1081,38 @@ Baixar lista completa no WhatsApp
 <div class="doc-grid">
 <div class="doc-card">
 <h3>Como funciona o Minha Casa Minha Vida</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">Faixas de renda, financiamento e o passo a passo completo.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/como-funciona/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">Faixas de renda, financiamento e o passo a passo completo.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/como-funciona/" class="guide-link">Ler o guia →</a></p>
 </div>
 <div class="doc-card">
 <h3>Minha Casa Minha Vida na Zona Leste</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">Carrão, Itaquera, Vila Prudente, Guaianases, Mooca, Tatuapé e mais: onde buscar e o que verificar.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/zona-leste/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">Carrão, Itaquera, Vila Prudente, Guaianases, Mooca, Tatuapé e mais: onde buscar e o que verificar.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/zona-leste/" class="guide-link">Ler o guia →</a></p>
 </div>
 <div class="doc-card">
 <h3>Minha Casa Minha Vida na Zona Sul</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">Santo Amaro, Socorro, Campo Limpo, Sacomã e mais: onde buscar e o que verificar.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/zona-sul/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">Santo Amaro, Socorro, Campo Limpo, Sacomã e mais: onde buscar e o que verificar.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/zona-sul/" class="guide-link">Ler o guia →</a></p>
 </div>
 <div class="doc-card">
 <h3>Minha Casa Minha Vida no Centro</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">Santa Cecília, Bom Retiro, Liberdade e Cambuci: onde buscar e o que verificar.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/centro/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">Santa Cecília, Bom Retiro, Liberdade e Cambuci: onde buscar e o que verificar.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/centro/" class="guide-link">Ler o guia →</a></p>
 </div>
 <div class="doc-card">
 <h3>Subsídio do Minha Casa Minha Vida</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">O que é, quem costuma ter acesso e como ele reduz o financiamento.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/subsidio/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">O que é, quem costuma ter acesso e como ele reduz o financiamento.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/subsidio/" class="guide-link">Ler o guia →</a></p>
 </div>
 <div class="doc-card">
 <h3>FGTS e documentação</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">Como usar o FGTS e quais documentos costumam ser pedidos.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/fgts-e-documentacao/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">Como usar o FGTS e quais documentos costumam ser pedidos.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/fgts-e-documentacao/" class="guide-link">Ler o guia →</a></p>
 </div>
 <div class="doc-card">
 <h3>Minha Casa Minha Vida 2027: o que muda</h3>
-<p style="color:var(--ink-soft);font-size:14.5px;margin-top:8px;">Novos tetos de imóvel, juros e participação do FGTS a partir de janeiro de 2027 — regras vigentes x futuras.</p>
-<p style="margin-top:12px;"><a href="/minha-casa-minha-vida/regras-2027/" style="font-weight:600;text-decoration:underline;">Ler o guia →</a></p>
+<p class="guide-desc">Novos tetos de imóvel, juros e participação do FGTS a partir de janeiro de 2027 — regras vigentes x futuras.</p>
+<p class="guide-link-wrap"><a href="/minha-casa-minha-vida/regras-2027/" class="guide-link">Ler o guia →</a></p>
 </div>
 </div>
 </section>
