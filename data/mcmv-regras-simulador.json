@@ -4,6 +4,9 @@
   "nota_metodologica": "Regras consolidadas a partir das páginas já publicadas do Guia Minha Casa Minha Vida da Apartamentando (Como funciona, Subsídio, FGTS e documentação, Minha Casa Minha Vida 2027), cada uma já revisada e sourced com fontes oficiais. Nenhum valor de subsídio individual, taxa de parcela, capacidade de financiamento ou aprovação de crédito é calculado aqui — apenas enquadramento por faixa de renda e indicação qualitativa de possibilidades, conforme a documentação oficial vigente. As taxas de juros nominais das Faixas 1 e 2 vêm da tabela oficial do Ministério das Cidades (página mcmv-fgts), por subfaixa de renda, região (Sudeste/São Paulo) e condição de cotista do FGTS, reconfirmada em 31/12/2026 e cruzada com fonte secundária independente (Tenda) sem divergência. Onde ainda não existe metodologia pública verificável para estimar um valor (ex.: valor exato do subsídio dentro do teto, valor de parcela), nenhum número é apresentado.",
   "fontes": [
     { "titulo": "Ministério das Cidades — Minha Casa, Minha Vida (linha financiada / FGTS) — tabela oficial de taxas de juros por faixa, região e condição de cotista", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts", "consultado_em": "2026-12-31" },
+    { "titulo": "Caixa Econômica Federal — Perguntas frequentes sobre novos financiamentos (sistemas SAC/Tabela Price, prazo máximo de 35 anos, cota de financiamento de até 90%, seguros DFI/MIP obrigatórios)", "url": "https://www.caixa.gov.br/voce/habitacao/perguntas-frequentes-novos-financiamentos/Paginas/default.aspx", "consultado_em": "2026-12-31" },
+    { "titulo": "Simulador de Habitação da Caixa Econômica Federal (ferramenta oficial de referência; não integrada a este simulador)", "url": "https://simuladorhabitacao.caixa.gov.br/", "consultado_em": "2026-12-31" },
+    { "titulo": "Serasa — Comprometimento de renda em financiamento imobiliário (referência de até 30% da renda bruta mensal como prática de mercado comumente associada à Caixa e a outros bancos; não encontrada como percentual fixado em norma escrita da Caixa)", "url": "https://www.serasa.com.br/credito/blog/comprometimento-de-renda-financiamento-imobiliario/", "consultado_em": "2026-12-31" },
     { "titulo": "Tenda — Taxa de juros no Minha Casa, Minha Vida (fonte secundária, usada para cruzar/validar a tabela oficial do Ministério das Cidades)", "url": "https://www.tenda.com/blog/minha-casa-minha-vida/entenda-a-taxa-de-juros-do-minha-casa-minha-vida", "consultado_em": "2026-12-31" },
     { "titulo": "Ministério das Cidades — base jurídica do programa", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/secretaria-nacional-de-habitacao/programa-minha-casa-minha-vida", "consultado_em": "2026-12-28" },
     { "titulo": "Lei nº 14.620/2023 (Planalto)", "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14620.htm", "consultado_em": "2026-12-28" },
@@ -25,6 +28,41 @@
       "valida_desde": "2027-01-04",
       "observacao": "Conforme a Resolução CCFGTS nº 1.171, assinada em 17/12/2026 e publicada em 24/12/2026. A própria resolução prevê até 10 dias, a partir da publicação, para o Gestor da Aplicação regulamentar disposições complementares — por isso, a aplicação prática por cada banco, inclusive a taxa final de cada contrato, depende dessa regulamentação e da confirmação operacional do agente financeiro. Nenhuma condição futura está disponível antes de 04/01/2027, e nenhuma taxa individual é garantida."
     }
+  },
+  "estimativa_financiamento": {
+    "versao": "FASE I.2 — 31/12/2026",
+    "nota_metodologica": "Esta seção adiciona uma ESTIMATIVA MATEMÁTICA INDICATIVA de capacidade de financiamento, calculada inteiramente no navegador a partir de hipóteses explícitas (abaixo) e das taxas de juros já verificadas nesta mesma base de regras. Não é proposta de crédito, não é aprovação, não é valor de parcela ou de financiamento efetivamente concedido — é um exercício aritmético transparente e auditável, cujas fórmulas e premissas estão documentadas aqui e no código-fonte do simulador.",
+    "percentual_comprometimento_renda": {
+      "default_percentual": 25,
+      "min_percentual": 10,
+      "max_percentual": 30,
+      "passo_percentual": 5,
+      "observacao": "25% é uma hipótese conservadora ADOTADA PELA APARTAMENTANDO, não uma regra do banco ou do programa. A referência de mercado, comumente associada à Caixa, é de até 30% da renda familiar bruta mensal comprometida com a prestação (ver fonte Serasa). O visitante pode ajustar esse percentual entre 10% e 30% nos parâmetros adicionais; o valor final da análise de crédito é sempre definido pela instituição financeira, considerando também dívidas existentes e outros compromissos não informados aqui."
+    },
+    "prazo_financiamento": {
+      "default_anos": 35,
+      "opcoes_anos": [10, 15, 20, 25, 30, 35],
+      "maximo_anos_fonte": "Caixa Econômica Federal: prazo máximo de financiamento de até 35 anos (página de perguntas frequentes sobre novos financiamentos).",
+      "observacao": "O prazo efetivamente disponível para cada pessoa depende também da idade (bancos limitam idade final do financiamento) e da política de crédito do agente financeiro — informação que este simulador não coleta. O padrão de 35 anos é o teto oficial, não uma garantia de prazo individual."
+    },
+    "sistemas_amortizacao": {
+      "observacao_geral": "A Caixa opera com dois sistemas de amortização para aquisição de imóvel novo: SAC (Sistema de Amortização Constante, parcelas decrescentes) e Tabela Price (Sistema Francês de Amortização, parcelas constantes). A disponibilidade de cada sistema pode variar conforme a modalidade de crédito, a linha de financiamento e o agente financeiro — este simulador apresenta as duas estimativas lado a lado, sem presumir que ambas estarão disponíveis em todo contrato.",
+      "formula_price": "Capacidade de financiamento (principal) estimada pela fórmula padrão de valor presente de uma série de parcelas constantes: P = Orçamento_mensal × (1 − (1 + i)^−n) / i, onde i é a taxa de juros mensal equivalente e n é o prazo em meses. Quando i = 0 (hipoteticamente), P = Orçamento_mensal × n.",
+      "formula_sac": "No SAC, a primeira parcela é a mais alta (amortização constante + juros sobre o saldo devedor total, que ainda não caiu). Por isso, usamos a primeira parcela como o teto que deve caber no orçamento mensal informado: Orçamento_mensal = P/n + P×i, logo P = Orçamento_mensal / (1/n + i). Como a primeira parcela do SAC é sempre a mais alta de toda a série, se ela cabe no orçamento informado, todas as parcelas seguintes também cabem.",
+      "conversao_taxa_mensal": "A taxa nominal anual publicada (ver seção 'juros' de cada faixa) é tratada como taxa efetiva anual e convertida para uma taxa mensal equivalente pela fórmula padrão de juros compostos do mercado financeiro: i_mensal = (1 + i_anual)^(1/12) − 1. Esta é uma escolha metodológica explícita da Apartamentando para fins de estimativa; o agente financeiro pode aplicar uma convenção de cálculo diferente (e também aplica a Taxa Referencial — TR —, que este simulador não projeta, por ser um índice futuro e imprevisível)."
+    },
+    "potencial_compra": {
+      "observacao": "O 'potencial de compra indicativo' soma a estimativa de financiamento (SAC ou Price, conforme o sistema escolhido para referência) + a entrada informada + o saldo de FGTS informado (quando houver). NÃO inclui o valor de subsídio, porque o subsídio não é garantido nem tem valor exato calculável por este simulador — somar um subsídio hipotético infla artificialmente o potencial de compra. O comprador pode, na prática, ter um potencial de compra maior se receber subsídio, mas isso só é confirmado na análise de crédito."
+    },
+    "fatores_nao_considerados": [
+      "Seguros obrigatórios DFI (Danos Físicos ao Imóvel) e MIP (Morte e Invalidez Permanente), que aumentam o valor da prestação efetivamente cobrada.",
+      "Tarifas bancárias e de cartório.",
+      "Taxa Referencial (TR), que corrige o saldo devedor em parte das modalidades de financiamento e pode aumentar o valor das parcelas ao longo do tempo.",
+      "Idade do(s) proponente(s), que limita o prazo efetivamente disponível (idade final do financiamento).",
+      "Dívidas existentes e outros compromissos financeiros, que reduzem a renda disponível considerada na análise bancária.",
+      "Cota máxima de financiamento do imóvel (até 90%, conforme a modalidade) — a entrada mínima exigida pode ser maior do que a diferença matemática entre o valor do imóvel e o financiamento estimado aqui.",
+      "A análise de crédito completa feita pela instituição financeira, que é sempre soberana e pode aprovar um valor diferente do estimado aqui, para mais ou para menos."
+    ]
   },
   "subsidio_regiao": {
     "sp_e_demais": { "rotulo": "São Paulo e demais regiões (exceto Norte)", "max_valor": 55000 },
