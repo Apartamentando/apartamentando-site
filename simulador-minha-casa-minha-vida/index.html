@@ -3,27 +3,24 @@
 <head>
 <meta charset="utf-8">
 <script>(function(){try{if(localStorage.getItem('apto-theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
-<!-- Google tag (gtag.js) via Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MFT2ZSK8"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-</script>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1905313824183646');
-fbq('track', 'PageView');
-</script>
-<!-- End Meta Pixel Code -->
+<!--
+  GTM e Meta Pixel DESATIVADOS intencionalmente apenas nesta página, a pedido
+  explícito do cliente (auditoria do ChatGPT, 31/12/2026): os testes com
+  scripts simulados não são prova suficiente de que o contêiner real de GTM/
+  GA4/Meta Pixel do cliente (gerenciado fora deste ambiente) não faz nenhuma
+  forma de auto-captura de conteúdo da página. Até existir uma solução
+  comprovadamente segura (ex.: contêiner com uma variável de bloqueio
+  dedicada, ou confirmação direta da configuração do GTM/GA4/Meta Business),
+  nenhum desses scripts é carregado nesta página. Isso não afeta nenhuma
+  outra página do site. O botão de WhatsApp e o de agendamento continuam
+  funcionando normalmente — só a telemetria de conversão (Google Ads/Meta)
+  fica inativa aqui, porque todo o código de conversão já é condicional
+  (`if (window.fbq)`, `if (window.gtag)`) e vira no-op sem esses scripts.
+  window.dataLayer continua definido (ver mais abaixo e no script desta
+  página) só para as próprias chamadas desta página não quebrarem; como
+  nenhum contêiner de GTM está carregado aqui, nada lê esse array.
+-->
+<script>window.dataLayer = window.dataLayer || [];</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador Minha Casa Minha Vida em São Paulo | Apartamentando</title>
 <meta name="description" content="Simule gratuitamente sua faixa no Minha Casa Minha Vida: informe renda, FGTS e entrada e veja, na hora e sem cadastro, sua faixa de renda, possibilidade de subsídio e de uso do FGTS. Regras atuais e as que começam em 2027, com fontes oficiais.">
@@ -205,7 +202,7 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 </style>
 </head>
 <body>
-<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1905313824183646&ev=PageView&noscript=1"></noscript>
+<!-- Pixel de fallback do Meta (noscript) também desativado nesta página, junto com o Meta Pixel acima -->
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="site"><div class="bar">
 <a class="brand" href="/" aria-label="Apartamentando"><img src="/img/logo-mark.png" alt="" width="38" height="28"><span class="brand-text">Apartamentando</span></a>
