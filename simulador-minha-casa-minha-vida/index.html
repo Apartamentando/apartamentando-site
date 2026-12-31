@@ -197,8 +197,8 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 .resumo-box { background:var(--surface-2); border-radius:14px; padding:16px; margin:18px 0; font-size:14px; }
 .resumo-box label { display:flex; align-items:flex-start; gap:9px; font-weight:500; color:var(--ink); cursor:pointer; }
 .resumo-box input { width:19px; height:19px; accent-color:var(--orange); margin-top:2px; flex:0 0 auto; }
-.resumo-texto { white-space:pre-line; background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:10px; font-size:13.5px; font-family:'IBM Plex Mono',monospace; display:none; }
-.resumo-box.ativo .resumo-texto { display:block; }
+.resumo-texto { white-space:pre-line; background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:10px; font-size:13.5px; font-family:'IBM Plex Mono',monospace; }
+.resumo-texto[hidden], #btn-copiar-resumo[hidden], #resumo-copiar-feedback[hidden] { display:none; }
 .passos ol { padding-left:20px; margin:0 0 14px; }
 .passos li { margin-bottom:8px; }
 .aviso-fora { border:1.5px solid var(--orange); border-radius:14px; padding:16px 18px; background:var(--surface-2); margin:16px 0; }
@@ -232,9 +232,12 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 <p class="update-date">Última revisão das regras: 31 de dezembro de 2026. Fontes: Resolução CCFGTS nº 1.171/2026, Portaria MCID nº 333/2026, Ministério das Cidades, Caixa Econômica Federal e Lei nº 8.036/1990 — veja a lista completa de fontes no <a href="/minha-casa-minha-vida/regras-2027/">guia Minha Casa Minha Vida 2027</a>.</p>
 
 <section>
-<form id="form-simulador" class="card" novalidate>
+<noscript>
+<div class="card"><p style="margin:0;"><strong>Este simulador precisa de JavaScript habilitado.</strong> Sem ele, o formulário abaixo fica inativo e nenhum dado é processado ou enviado — nada de renda, FGTS ou entrada sai do seu navegador. Para simular, habilite o JavaScript ou fale direto pelo <a href="https://wa.me/5511961409964" target="_blank" rel="noopener">WhatsApp</a>.</p></div>
+</noscript>
+<div id="form-simulador" class="card">
 <h2>Sua simulação</h2>
-<p class="lead">Preencha os campos abaixo. Nenhuma informação é enviada a servidores — o resultado aparece nesta mesma página.</p>
+<p class="lead">Preencha os campos abaixo. Nenhuma informação é enviada a servidores — o resultado aparece nesta mesma página. Este formulário não tem botão de "enviar" tradicional: sem JavaScript, ele simplesmente não faz nada, e nenhum dado trafega pela rede.</p>
 
 <div class="campo">
 <label for="renda">Renda familiar bruta mensal (R$)</label>
@@ -277,8 +280,8 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 </select>
 </div>
 
-<button type="submit" class="btn btn-cta">Simular agora</button>
-</form>
+<button type="button" id="btn-simular" class="btn btn-cta">Simular agora</button>
+</div>
 
 <div id="resultado" class="card resultado-card" hidden tabindex="-1" aria-live="polite">
 <!-- Preenchido via JS (ver /js/simulador-mcmv.js e o script desta página) -->
@@ -309,14 +312,14 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 <div class="cta-band wrap">
 <div><h2>Prefere falar direto com um corretor?</h2><p>Fale no WhatsApp ou agende um atendimento presencial, sem compromisso.</p></div>
 <div class="cta-actions">
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pelo%20Simulador%20Minha%20Casa%20Minha%20Vida%20e%20quero%20falar%20sobre%20minha%20simula%C3%A7%C3%A3o." data-wa-sim target="_blank" rel="noopener">Falar no WhatsApp</a>
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pelo%20Simulador%20Minha%20Casa%20Minha%20Vida%20e%20quero%20falar%20sobre%20minha%20simula%C3%A7%C3%A3o." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
 <a class="btn btn-ghost on-paper" href="/agendamento/">Agendar visita</a>
 </div>
 </div>
 </main>
 <footer class="site"><div class="wrap">
 Apartamentando — Imobiliária, CRECI-J 053.066-J ·
-<a href="https://wa.me/5511961409964" target="_blank" rel="noopener">WhatsApp (11) 96140-9964</a> ·
+<a href="https://wa.me/5511961409964" onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">WhatsApp (11) 96140-9964</a> ·
 <a href="https://instagram.com/apartamentando.sp" target="_blank" rel="noopener">@apartamentando.sp</a> ·
 <a href="/agendamento/">Agendar visita</a> ·
 <a href="/politica-de-privacidade.html">Política de Privacidade</a>
@@ -364,7 +367,7 @@ window.dataLayer.push({ event: 'simular_whatsapp_click', origem_campanha: 'simul
 /* ===================== Lógica do simulador ===================== */
 var REGRAS_URL = '/data/mcmv-regras-simulador.json';
 var regras = null;
-var form = document.getElementById('form-simulador');
+var btnSimular = document.getElementById('btn-simular');
 var resultadoEl = document.getElementById('resultado');
 var rendaInput = document.getElementById('renda');
 var fgtsValorWrap = document.getElementById('fgts-valor-wrap');
@@ -467,15 +470,28 @@ function jurosTexto(obj, unidade){
   return partes.join(' · ');
 }
 
+var DISCLAIMER_RESULTADO = '<p class="note" style="margin-top:0;"><strong>Resultado preliminar e não vinculante.</strong> Não é aprovação de crédito, nem confirmação definitiva de elegibilidade ou enquadramento — isso só é confirmado na análise de crédito feita pela instituição financeira.</p>';
+var WA_BASE = 'https://wa.me/5511961409964?text=';
+var MSG_WHATSAPP_GENERICA = 'Olá, fiz uma simulação no site da Apartamentando e quero falar sobre o Minha Casa Minha Vida.';
+
+var WA_CONVERSAO_ONCLICK = "if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}";
+function renderCtaPadrao(){
+  return '<div class="cta-actions" style="margin-top:18px;">' +
+    '<a class="btn btn-cta" href="' + WA_BASE + encodeURIComponent(MSG_WHATSAPP_GENERICA) + '" data-wa-sim onclick="' + WA_CONVERSAO_ONCLICK + '" target="_blank" rel="noopener">Falar no WhatsApp</a>' +
+    '<a class="btn btn-ghost on-paper" href="/agendamento/">Agendar visita presencial</a>' +
+    '</div>';
+}
+
 function renderResultado(resultado, entrada){
-  var html = '';
+  var html = DISCLAIMER_RESULTADO;
   if (!resultado.dentroDoProgramaMCMV) {
     html += '<div class="aviso-fora"><h3>Fora das faixas do Minha Casa Minha Vida</h3><p>' + resultado.mensagem + '</p>' +
-      '<p>Isso não significa que não há opções de financiamento — só que não são as regras do MCMV. Fale com a gente pelo WhatsApp para ver outras possibilidades de financiamento para o seu perfil.</p></div>';
+      '<p>Isso não significa que não há opções de financiamento — só que não são as regras do MCMV. Fale com a gente pelo WhatsApp ou agende um atendimento para ver outras possibilidades de financiamento para o seu perfil.</p></div>';
+    html += renderCtaPadrao();
     resultadoEl.innerHTML = html;
     resultadoEl.hidden = false;
     resultadoEl.focus();
-    dispararConclusao(null, entrada.regiaoId);
+    dispararConclusao();
     return;
   }
 
@@ -516,69 +532,94 @@ function renderResultado(resultado, entrada){
     html += '<p><a href="' + regiaoLink + '" style="font-weight:600;text-decoration:underline;">Ver opções de imóveis MCMV na ' + REGIOES_LABEL[entrada.regiaoId] + ' →</a></p>';
   }
 
-  html += renderResumoWhatsApp(f, entrada);
-
-  html += '<div class="cta-actions" style="margin-top:18px;">' +
-    '<a class="btn btn-cta" id="btn-whatsapp-resultado" data-wa-sim target="_blank" rel="noopener">Falar no WhatsApp</a>' +
-    '<a class="btn btn-ghost on-paper" href="/agendamento/">Agendar visita presencial</a>' +
-    '</div>';
+  html += renderResumoCopiavel(f, entrada);
+  html += renderCtaPadrao();
 
   resultadoEl.innerHTML = html;
   resultadoEl.hidden = false;
   resultadoEl.focus();
 
-  var waBase = 'https://wa.me/5511961409964?text=';
-  var msgPadrao = 'Olá, simulei no site e quero falar sobre a faixa ' + f.nome + ' do Minha Casa Minha Vida.';
-  document.getElementById('btn-whatsapp-resultado').href = waBase + encodeURIComponent(msgPadrao);
-
-  var chk = document.getElementById('chk-compartilhar-resumo');
+  // A mensagem do botão de WhatsApp é SEMPRE a genérica (sem faixa, renda,
+  // FGTS ou entrada) — ela nunca muda, inclusive se o visitante optar por
+  // ver o resumo. O resumo financeiro nunca entra em um href/URL (onde
+  // GTM, GA4, Meta Pixel ou qualquer script de terceiros poderia capturá-lo
+  // via clique de link); ele só existe como texto na página, copiável para
+  // a área de transferência por ação explícita do visitante.
+  var chk = document.getElementById('chk-ver-resumo');
+  var btnCopiar = document.getElementById('btn-copiar-resumo');
   if (chk) {
     chk.addEventListener('change', function(){
-      var box = chk.closest('.resumo-box');
-      box.classList.toggle('ativo', chk.checked);
-      var btnWa = document.getElementById('btn-whatsapp-resultado');
-      if (chk.checked) {
-        var resumoTxt = document.getElementById('resumo-texto-conteudo').textContent;
-        btnWa.href = waBase + encodeURIComponent(msgPadrao + '\n\n' + resumoTxt);
+      document.getElementById('resumo-texto-conteudo').hidden = !chk.checked;
+      if (btnCopiar) btnCopiar.hidden = !chk.checked;
+    });
+  }
+  if (btnCopiar) {
+    btnCopiar.addEventListener('click', function(){
+      var resumoTxt = document.getElementById('resumo-texto-conteudo').textContent;
+      var feedback = document.getElementById('resumo-copiar-feedback');
+      function mostrarFeedback(msg){ if (feedback) { feedback.textContent = msg; feedback.hidden = false; } }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(resumoTxt).then(function(){
+          mostrarFeedback('Resumo copiado! Agora é só colar na conversa do WhatsApp.');
+        }).catch(function(){
+          mostrarFeedback('Não foi possível copiar automaticamente — selecione o texto acima e copie manualmente.');
+        });
       } else {
-        btnWa.href = waBase + encodeURIComponent(msgPadrao);
+        mostrarFeedback('Seu navegador não suporta cópia automática — selecione o texto acima e copie manualmente.');
       }
     });
   }
 
-  dispararConclusao(f.id, entrada.regiaoId);
+  dispararConclusao();
 }
 
-function renderResumoWhatsApp(f, entrada){
+function renderResumoCopiavel(f, entrada){
   var linhas = [
-    'Resumo da minha simulação:',
+    'Resumo da minha simulação no site da Apartamentando:',
     '- Faixa: ' + f.nome,
     '- Renda informada: ' + fmt(entrada.rendaCentavos),
     '- FGTS: ' + (entrada.fgtsStatus === 'nao_sei' ? 'não sei o saldo' : fmt(entrada.fgtsCentavos)),
     '- Entrada disponível: ' + fmt(entrada.entradaCentavos),
     '- Região de interesse: ' + REGIOES_LABEL[entrada.regiaoId]
   ].join('\n');
-  return '<div class="resumo-box"><label><input type="checkbox" id="chk-compartilhar-resumo"> <span>Quero revisar e incluir o resumo da minha simulação (renda, FGTS e entrada) na mensagem do WhatsApp. Sem marcar esta opção, nada disso é enviado — só a mensagem padrão acima.</span></label>' +
-    '<div class="resumo-texto" id="resumo-texto-conteudo">' + linhas + '</div></div>';
+  return '<div class="resumo-box"><label><input type="checkbox" id="chk-ver-resumo"> <span>Quero ver um resumo da minha simulação (renda, FGTS e entrada) para decidir se envio pelo WhatsApp. Isso não altera a mensagem do botão acima — o resumo só vai para o WhatsApp se você mesmo colar.</span></label>' +
+    '<p class="resumo-texto" id="resumo-texto-conteudo" hidden>' + linhas + '</p>' +
+    '<button type="button" class="btn btn-ghost on-paper" id="btn-copiar-resumo" hidden style="margin-top:8px;">Copiar resumo</button>' +
+    '<p class="ajuda" id="resumo-copiar-feedback" role="status" hidden style="margin-top:6px;"></p>' +
+    '</div>';
 }
 
-function dispararConclusao(faixaId, regiaoId){
+function dispararConclusao(){
+  // Evento genérico: nenhum parâmetro é enviado. Faixa de renda, FGTS,
+  // entrada e região nunca entram no dataLayer, mesmo de forma derivada
+  // (sem faixa_id, sem fgts_informado, sem regiao_id).
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: 'simulador_mcmv_conclusao', faixa_id: faixaId, regiao_id: regiaoId, fgts_informado: document.querySelector('input[name="fgts-status"]:checked').value === 'informado' });
+  window.dataLayer.push({ event: 'simulador_mcmv_conclusao' });
 }
 
-form.addEventListener('submit', function(e){
-  e.preventDefault();
+function executarSimulacao(){
   var entrada = validarFormulario();
   if (!entrada) return;
   carregarRegras().then(function(regrasCarregadas){
     var resultado = window.ApartamentandoSimulador.simular(regrasCarregadas, entrada);
     renderResultado(resultado, entrada);
   }).catch(function(err){
-    resultadoEl.innerHTML = '<p>Não foi possível carregar as regras do simulador agora. Tente novamente em instantes, ou fale direto pelo <a href="https://wa.me/5511961409964" target="_blank" rel="noopener">WhatsApp</a>.</p>';
+    resultadoEl.innerHTML = '<p>Não foi possível carregar as regras do simulador agora. Tente novamente em instantes, ou fale direto pelo <a href="https://wa.me/5511961409964" data-wa-sim onclick="' + WA_CONVERSAO_ONCLICK + '" target="_blank" rel="noopener">WhatsApp</a>.</p>';
     resultadoEl.hidden = false;
     resultadoEl.focus();
     console.error(err);
+  });
+}
+/* Sem <form>: nenhuma submissão nativa é possível, mesmo sem JS. O botão é
+   type="button" (não dispara nada por si só sem este listener) e a tecla
+   Enter nos campos de texto é tratada manualmente abaixo, só para
+   conveniência de teclado — nunca existe um envio de rede nativo a ser
+   interceptado, então não há caminho de GET/POST de renda, FGTS ou
+   entrada caso o JavaScript falhe ou esteja desabilitado. */
+btnSimular.addEventListener('click', executarSimulacao);
+[rendaInput, fgtsValorInput, entradaInput].forEach(function(el){
+  el.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); executarSimulacao(); }
   });
 });
 })();
