@@ -451,15 +451,23 @@ function validarFormulario(){
 
 function fmt(c){ return window.ApartamentandoSimulador.formatCentavosBRL(c); }
 
+function jurosIguais(a, b){
+  return (a.max === b.max) && (a.cotista === b.cotista) && (a.nao_cotista === b.nao_cotista);
+}
 function renderJuros(faixaResultado){
   if (!faixaResultado.juros) {
     return '<p>Não há, nas fontes oficiais consultadas, uma taxa de juros publicada especificamente para esta faixa — ela é confirmada apenas na análise de crédito.</p>';
   }
   var j = faixaResultado.juros;
-  var html = '<div class="resultado-grid">';
-  html += '<div class="resultado-item"><h4>Até 03/01/2027</h4><p>' + jurosTexto(j.atual, j.unidade) + '</p></div>';
-  html += '<div class="resultado-item"><h4>A partir de 04/01/2027</h4><p>' + jurosTexto(j.futura, j.unidade) + '</p></div>';
-  html += '</div>';
+  var html = '';
+  if (jurosIguais(j.atual, j.futura)) {
+    html += '<p>' + jurosTexto(j.atual, j.unidade) + '. Nenhuma mudança foi anunciada para esta faixa a partir de 04/01/2027.</p>';
+  } else {
+    html += '<div class="resultado-grid">';
+    html += '<div class="resultado-item"><h4>Até 03/01/2027</h4><p>' + jurosTexto(j.atual, j.unidade) + '</p></div>';
+    html += '<div class="resultado-item"><h4>A partir de 04/01/2027</h4><p>' + jurosTexto(j.futura, j.unidade) + '</p></div>';
+    html += '</div>';
+  }
   return html;
 }
 function jurosTexto(obj, unidade){
