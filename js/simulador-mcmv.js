@@ -195,14 +195,19 @@
       }
     }
 
+    var regimeVigente = regimeVigenteAgora(regras.vigencias, entrada.agora);
+
     return {
       dentroDoProgramaMCMV: true,
+      regimeVigente: regimeVigente,
       faixa: {
         id: faixa.id,
         nome: faixa.nome,
         subsidio: faixa.subsidio,
         juros: jurosInfo,
+        jurosVigente: jurosInfo ? jurosInfo[regimeVigente] : null,
         tetoImovel: faixa.teto_imovel,
+        tetoImovelVigenteCentavos: faixa.teto_imovel ? faixa.teto_imovel[regimeVigente + "_centavos"] : null,
         fgtsParticipacaoCarteira: fgtsParticipacaoCarteira
       },
       fgts: {
@@ -216,20 +221,49 @@
     };
   }
 
+  /* ===================== Vigência automática das regras ===================== */
+
+  /**
+   * Determina qual conjunto de regras ("atual" ou "futura") está em vigor
+   * agora, comparando a data corrente no fuso horário de Brasília
+   * (America/Sao_Paulo) com a data de transição publicada em
+   * regras.vigencias.futura.valida_desde (ex.: "2027-01-04"). Retorna
+   * "futura" a partir das 00:00 (horário de Brasília) dessa data; "atual"
+   * antes disso. Função pura (recebe `agora` como parâmetro, com default
+   * para o momento real) para permitir testes automatizados determinísticos.
+   */
+  function regimeVigenteAgora(vigencias, agora) {
+    if (!vigencias || !vigencias.futura || !vigencias.futura.valida_desde) return "atual";
+    var dataRef = agora || new Date();
+    var dataBrasiliaStr;
+    try {
+      dataBrasiliaStr = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(dataRef);
+    } catch (e) {
+      // Fallback defensivo (ambiente sem suporte a timeZone do Intl): usa a
+      // data UTC, que é o pior caso só poucas horas diferente de Brasília.
+      dataBrasiliaStr = dataRef.toISOString().slice(0, 10);
+    }
+    return dataBrasiliaStr >= vigencias.futura.valida_desde ? "futura" : "atual";
+  }
+
   /* ===================== Estimativa matemática de financiamento (FASE I.2) ===================== */
 
   /**
-   * Converte uma taxa nominal anual (ex.: 4.75, significando 4,75% ao ano)
-   * numa taxa mensal equivalente, tratando o valor anual como taxa efetiva
-   * e aplicando a fórmula padrão de juros compostos do mercado financeiro:
-   * i_mensal = (1 + i_anual)^(1/12) - 1. Esta é uma escolha metodológica
-   * explícita (ver regras.estimativa_financiamento.sistemas_amortizacao.
-   * conversao_taxa_mensal) — não aplica Taxa Referencial (TR) nem qualquer
-   * outra correção.
+   * Converte uma taxa nominal anual (ex.: 7, significando 7% ao ano) numa
+   * taxa mensal equivalente pela convenção de taxa nominal simples usada
+   * nas simulações comerciais da Apartamentando para o MCMV:
+   * i_mensal = taxaAnualPercentual / 1200 (equivalente a dividir a taxa
+   * anual por 12 e converter de percentual para fração). Esta é uma escolha
+   * metodológica explícita (ver regras.estimativa_financiamento.
+   * sistemas_amortizacao.conversao_taxa_mensal), validada em 31/12/2026
+   * (FASE I.2, auditoria final) contra o cenário de referência: renda de
+   * R$ 4.500,00, 25% de comprometimento, prazo de 420 meses e juros
+   * nominais de 7% ao ano devem produzir SAC = R$ 136.956,52 e
+   * Price = R$ 176.095,92 — confirmado por teste automatizado. Não aplica
+   * juros compostos nem Taxa Referencial (TR) ou qualquer outra correção.
    */
   function taxaAnualParaMensal(taxaAnualPercentual) {
-    var iAnual = taxaAnualPercentual / 100;
-    return Math.pow(1 + iAnual, 1 / 12) - 1;
+    return taxaAnualPercentual / 1200;
   }
 
   /**
@@ -325,6 +359,7 @@
     formatCentavosBRL: formatCentavosBRL,
     encontrarFaixa: encontrarFaixa,
     encontrarSubfaixaJuros: encontrarSubfaixaJuros,
+    regimeVigenteAgora: regimeVigenteAgora,
     simular: simular,
     taxaAnualParaMensal: taxaAnualParaMensal,
     principalPrice: principalPrice,
