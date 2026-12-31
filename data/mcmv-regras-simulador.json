@@ -1,0 +1,200 @@
+{
+  "schema_versao": "1.0.0",
+  "ultima_revisao": "2026-12-31",
+  "nota_metodologica": "Regras consolidadas a partir das páginas já publicadas do Guia Minha Casa Minha Vida da Apartamentando (Como funciona, Subsídio, FGTS e documentação, Minha Casa Minha Vida 2027), cada uma já revisada e sourced com fontes oficiais. Nenhum valor de subsídio individual, taxa de parcela, capacidade de financiamento ou aprovação de crédito é calculado aqui — apenas enquadramento por faixa de renda e indicação qualitativa de possibilidades, conforme a documentação oficial vigente. Onde não existe metodologia pública verificável para estimar um valor (ex.: juros exatos das Faixas 1 e 2, valor exato do subsídio dentro do teto), nenhum número é apresentado.",
+  "fontes": [
+    { "titulo": "Ministério das Cidades — Minha Casa, Minha Vida (linha financiada / FGTS)", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts", "consultado_em": "2026-12-28" },
+    { "titulo": "Ministério das Cidades — base jurídica do programa", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/secretaria-nacional-de-habitacao/programa-minha-casa-minha-vida", "consultado_em": "2026-12-28" },
+    { "titulo": "Lei nº 14.620/2023 (Planalto)", "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14620.htm", "consultado_em": "2026-12-28" },
+    { "titulo": "Portaria MCID nº 333/2026 — faixas urbanas e limite de renda vigentes", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/portarias/2026/PORTARIAMCIDN333DE30DEMARODE2026.pdf", "consultado_em": "2026-12-28" },
+    { "titulo": "Resolução CCFGTS nº 1.171, de 17 de dezembro de 2026 (Diário Oficial da União)", "url": "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448", "consultado_em": "2026-12-28" },
+    { "titulo": "Ministério das Cidades — anúncio oficial das novas regras de juros e tetos (17/12/2026)", "url": "https://www.gov.br/cidades/pt-br/assuntos/noticias-1/noticia-mcid-n-2469", "consultado_em": "2026-12-31" },
+    { "titulo": "Caixa Econômica Federal — Aquisição de Imóvel Novo", "url": "https://www.caixa.gov.br/voce/habitacao/financiamento/aquisicao-imovel-novo/Paginas/default.aspx", "consultado_em": "2026-12-28" },
+    { "titulo": "Caixa Econômica Federal — Utilização do FGTS", "url": "https://www.caixa.gov.br/voce/habitacao/Paginas/utilizacao-fgts.aspx", "consultado_em": "2026-12-28" },
+    { "titulo": "Lei nº 8.036/1990 — Lei do FGTS (Planalto)", "url": "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm", "consultado_em": "2026-12-28" },
+    { "titulo": "Portaria nº 1.248/2023 — isenção de prestações para beneficiários de BPC/Bolsa Família na linha subsidiada", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts", "consultado_em": "2026-12-28" }
+  ],
+  "vigencias": {
+    "atual": {
+      "rotulo": "Regras vigentes até 03/01/2027",
+      "valida_ate": "2027-01-03"
+    },
+    "futura": {
+      "rotulo": "Regras a partir de 04/01/2027",
+      "valida_desde": "2027-01-04",
+      "observacao": "Conforme a Resolução CCFGTS nº 1.171, assinada em 17/12/2026 e publicada em 24/12/2026. A própria resolução prevê até 10 dias, a partir da publicação, para o Gestor da Aplicação regulamentar disposições complementares — por isso, a aplicação prática por cada banco, inclusive a taxa final de cada contrato, depende dessa regulamentação e da confirmação operacional do agente financeiro. Nenhuma condição futura está disponível antes de 04/01/2027, e nenhuma taxa individual é garantida."
+    }
+  },
+  "subsidio_regiao": {
+    "sp_e_demais": { "rotulo": "São Paulo e demais regiões (exceto Norte)", "max_valor": 55000 },
+    "norte": { "rotulo": "Região Norte", "max_valor": 65000 }
+  },
+  "faixas": [
+    {
+      "id": "faixa1",
+      "nome": "Faixa 1",
+      "renda_min_centavos": 0,
+      "renda_max_centavos": 320000,
+      "subsidio": {
+        "elegivel": true,
+        "observacao": "Quanto menor a renda dentro da faixa, maior tende a ser o valor do subsídio, dentro do teto regional. O valor exato só é confirmado na análise de crédito."
+      },
+      "juros": null,
+      "teto_imovel": {
+        "atual_centavos": 27500000,
+        "futura_centavos": 29000000,
+        "observacao": "Teto nacional por porte de município, na faixa de Grande Metrópole Nacional/Metrópoles Nacionais (750 mil habitantes ou mais), em que São Paulo capital se enquadra."
+      }
+    },
+    {
+      "id": "faixa2",
+      "nome": "Faixa 2",
+      "renda_min_centavos": 320001,
+      "renda_max_centavos": 500000,
+      "subsidio": {
+        "elegivel": true,
+        "observacao": "Quanto menor a renda dentro da faixa, maior tende a ser o valor do subsídio, dentro do teto regional. O valor exato só é confirmado na análise de crédito."
+      },
+      "juros": null,
+      "teto_imovel": {
+        "atual_centavos": 27500000,
+        "futura_centavos": 29000000,
+        "observacao": "Teto nacional por porte de município, na faixa de Grande Metrópole Nacional/Metrópoles Nacionais (750 mil habitantes ou mais), em que São Paulo capital se enquadra."
+      }
+    },
+    {
+      "id": "faixa3",
+      "nome": "Faixa 3",
+      "renda_min_centavos": 500001,
+      "renda_max_centavos": 960000,
+      "subsidio": {
+        "elegivel": false,
+        "observacao": "Não tem subsídio padrão. O benefício desta faixa está nas condições de prazo (até 35 anos) e juros, menores para quem é cotista do FGTS (contribuiu por 3 anos ou mais)."
+      },
+      "juros": {
+        "unidade": "% ao ano (taxa nominal ao mutuário)",
+        "subfaixas": [
+          {
+            "renda_min_centavos": 500001,
+            "renda_max_centavos": 760000,
+            "atual": { "nao_cotista": 8.16, "cotista": 7.66 },
+            "futura": { "nao_cotista": 7.5, "cotista": 7.0 }
+          },
+          {
+            "renda_min_centavos": 760001,
+            "renda_max_centavos": 960000,
+            "atual": { "nao_cotista": 8.16, "cotista": 7.66 },
+            "futura": { "nao_cotista": 8.16, "cotista": 7.66 }
+          }
+        ]
+      },
+      "teto_imovel": {
+        "atual_centavos": 40000000,
+        "futura_centavos": 40000000,
+        "observacao": "Sem mudança anunciada para 2027, até a última revisão desta base de regras."
+      }
+    },
+    {
+      "id": "classe_media",
+      "nome": "Classe Média / \"Faixa 4\" (sem nome oficial na Portaria MCID nº 333/2026)",
+      "renda_min_centavos": 960001,
+      "renda_max_centavos": 1300000,
+      "subsidio": {
+        "elegivel": false,
+        "observacao": "Não tem subsídio padrão."
+      },
+      "juros": {
+        "unidade": "% ao ano (teto de taxa nominal ao mutuário, art. 2º da Resolução CCFGTS vigente)",
+        "subfaixas": [
+          {
+            "renda_min_centavos": 960001,
+            "renda_max_centavos": 1160000,
+            "atual": { "max": 10.0 },
+            "futura": { "max": 9.0 }
+          },
+          {
+            "renda_min_centavos": 1160001,
+            "renda_max_centavos": 1300000,
+            "atual": { "max": 10.0 },
+            "futura": { "max": 10.0 }
+          }
+        ]
+      },
+      "teto_imovel": {
+        "atual_centavos": 60000000,
+        "futura_centavos": 60000000,
+        "observacao": "Sem mudança anunciada para 2027, até a última revisão desta base de regras."
+      },
+      "fgts_participacao_carteira_futura": {
+        "observacao": "Participação do FGTS na carteira de recursos do financiamento a partir de 04/01/2027 — refere-se à origem do dinheiro emprestado pelo banco, não ao subsídio nem à entrada do comprador.",
+        "subfaixas": [
+          { "renda_min_centavos": 960001, "renda_max_centavos": 1160000, "percentual": 80 },
+          { "renda_min_centavos": 1160001, "renda_max_centavos": 1300000, "percentual": 50 }
+        ]
+      }
+    }
+  ],
+  "fora_do_programa": {
+    "renda_min_centavos": 1300001,
+    "observacao": "Acima de R$ 13.000,00 de renda familiar bruta mensal, a família fica fora das faixas do Minha Casa Minha Vida, segundo a Portaria MCID nº 333/2026."
+  },
+  "fgts": {
+    "observacao_geral": "A forma de usar o FGTS no Minha Casa Minha Vida não muda com a Resolução CCFGTS nº 1.171/2026. A elegibilidade específica (tempo de contribuição, financiamentos ativos, outros imóveis) só é confirmada na análise de crédito — o simulador não pergunta esses dados e não calcula elegibilidade individual.",
+    "modalidades": [
+      {
+        "id": "fonte_recursos",
+        "nome": "FGTS como fonte de recursos do programa",
+        "descricao": "Dinheiro do fundo que financia o MCMV, sem exigir que a família tenha saldo individual hoje."
+      },
+      {
+        "id": "fgts_futuro",
+        "nome": "FGTS Futuro",
+        "descricao": "Modalidade distinta e opcional, que usa depósitos futuros do empregador para complementar o pagamento do financiamento, conforme regras de elegibilidade — pode ser usada em conjunto com o saldo já existente; não se aplica ao Pró-Cotista."
+      },
+      {
+        "id": "saldo_individual",
+        "nome": "Saldo individual do FGTS",
+        "descricao": "O valor já disponível na conta vinculada. Pode ser usado na aquisição do imóvel (parte do pagamento ou da entrada) ou para amortizar um financiamento já existente.",
+        "requisitos_gerais_fonte_legal": "Lei nº 8.036/1990",
+        "requisitos_gerais": [
+          "Em geral, no mínimo 3 anos de trabalho sob o regime do FGTS, consecutivos ou não.",
+          "Não ter financiamento ativo pelo Sistema Financeiro de Habitação (SFH) em qualquer parte do território nacional.",
+          "Não ser proprietário de imóvel residencial concluído ou em construção no município onde reside ou trabalha, em municípios limítrofes ou na mesma região metropolitana.",
+          "Há outras regras e exceções específicas (dependentes, pessoas com deficiência, união estável, entre outras) — a Caixa confirma o enquadramento completo na análise de crédito."
+        ]
+      }
+    ]
+  },
+  "regioes": [
+    {
+      "id": "zona-leste",
+      "nome": "Zona Leste",
+      "url_regiao": "/minha-casa-minha-vida/zona-leste/",
+      "bairros_com_pagina": [
+        { "nome": "Carrão", "url": "/minha-casa-minha-vida/zona-leste/carrao/" },
+        { "nome": "Itaquera", "url": "/minha-casa-minha-vida/zona-leste/itaquera/" },
+        { "nome": "Penha", "url": "/minha-casa-minha-vida/zona-leste/penha/" }
+      ]
+    },
+    {
+      "id": "zona-sul",
+      "nome": "Zona Sul",
+      "url_regiao": "/minha-casa-minha-vida/zona-sul/",
+      "bairros_com_pagina": [
+        { "nome": "Santo Amaro", "url": "/minha-casa-minha-vida/zona-sul/santo-amaro/" }
+      ]
+    },
+    {
+      "id": "centro",
+      "nome": "Centro",
+      "url_regiao": "/minha-casa-minha-vida/centro/",
+      "bairros_com_pagina": []
+    },
+    {
+      "id": "outra",
+      "nome": "Outra região de São Paulo",
+      "url_regiao": null,
+      "bairros_com_pagina": []
+    }
+  ]
+}
