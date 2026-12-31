@@ -23,7 +23,7 @@
 <script>window.dataLayer = window.dataLayer || [];</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador Minha Casa Minha Vida em São Paulo | Apartamentando</title>
-<meta name="description" content="Simule gratuitamente sua faixa no Minha Casa Minha Vida: informe renda, FGTS e entrada e veja, na hora e sem cadastro, sua faixa de renda, possibilidade de subsídio e de uso do FGTS. Regras atuais e as que começam em 2027, com fontes oficiais.">
+<meta name="description" content="Simule gratuitamente sua faixa no Minha Casa Minha Vida: informe renda, FGTS e entrada e veja, na hora e sem cadastro, sua faixa de renda, uma estimativa indicativa de financiamento (SAC e Price), possibilidade de subsídio e de uso do FGTS. Regras atuais e as que começam em 2027, com fontes oficiais.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://www.apartamentando.com.br/simulador-minha-casa-minha-vida/">
 <meta name="theme-color" content="#0E2137">
@@ -80,8 +80,8 @@
  "mainEntity": [
   {
    "@type": "Question",
-   "name": "O simulador garante aprovação de crédito ou valor de subsídio?",
-   "acceptedAnswer": { "@type": "Answer", "text": "Não. O simulador mostra apenas em qual faixa de renda do Minha Casa Minha Vida sua família provavelmente se enquadra e indica, de forma qualitativa, a possibilidade de subsídio e de uso do FGTS. O valor exato de subsídio, a taxa final e a aprovação de crédito dependem da análise feita pela Caixa Econômica Federal ou pelo agente financeiro responsável." }
+   "name": "O simulador garante aprovação de crédito, valor de subsídio ou o valor de financiamento mostrado?",
+   "acceptedAnswer": { "@type": "Answer", "text": "Não. O simulador mostra em qual faixa de renda do Minha Casa Minha Vida sua família provavelmente se enquadra, indica de forma qualitativa a possibilidade de subsídio e de uso do FGTS, e apresenta a capacidade matemática de financiamento estimada pela Tabela Price — com o motor de cálculo do SAC preservado e explicado à parte —, calculada a partir de hipóteses explícitas (como 25% da renda comprometida com a prestação, ajustável, e o prazo escolhido). Essa estimativa não considera seguros, tarifas, Taxa Referencial, idade ou dívidas existentes. O valor exato de subsídio, a parcela final, a taxa efetivamente aplicada e a aprovação de crédito dependem sempre da análise feita pela Caixa Econômica Federal ou pelo agente financeiro responsável, que pode aprovar um valor diferente do estimado aqui." }
   },
   {
    "@type": "Question",
@@ -96,12 +96,22 @@
   {
    "@type": "Question",
    "name": "O resultado já considera as regras que começam a valer em janeiro de 2027?",
-   "acceptedAnswer": { "@type": "Answer", "text": "Sim, quando aplicável. O simulador mostra as condições vigentes até 3 de janeiro de 2027 e, separadamente, as que passam a valer a partir de 4 de janeiro de 2027, conforme a Resolução CCFGTS nº 1.171/2026. As faixas de renda e o valor do subsídio não mudam nessa resolução — veja o guia completo em Minha Casa Minha Vida 2027." }
+   "acceptedAnswer": { "@type": "Answer", "text": "Sim. O simulador aplica automaticamente, a partir de 4 de janeiro de 2027 (horário de Brasília), as regras que passam a valer nessa data, conforme a Resolução CCFGTS nº 1.171/2026 — sem depender de nenhuma atualização manual nesse dia. Antes dessa data, o resultado (incluindo a estimativa de financiamento) usa as regras vigentes até 3 de janeiro de 2027. As faixas de renda e o valor do subsídio não mudam nessa resolução — veja o guia completo em Minha Casa Minha Vida 2027." }
   },
   {
    "@type": "Question",
    "name": "Preciso me cadastrar ou informar meus dados pessoais para ver o resultado?",
    "acceptedAnswer": { "@type": "Answer", "text": "Não. O simulador não pede nome, telefone, CPF ou qualquer cadastro para mostrar o resultado preliminar. Esses dados só são solicitados se você decidir falar com a Apartamentando pelo WhatsApp ou agendar um atendimento presencial." }
+  },
+  {
+   "@type": "Question",
+   "name": "Como o simulador calcula a estimativa de financiamento?",
+   "acceptedAnswer": { "@type": "Answer", "text": "A estimativa usa a taxa de juros oficial vigente da sua faixa de renda (aplicada automaticamente conforme a data, inclusive após a transição de 4 de janeiro de 2027), um percentual da sua renda considerado disponível para a prestação (25% por padrão, ajustável entre 10% e 30% nos parâmetros adicionais — uma hipótese conservadora da Apartamentando, não uma regra do banco; a Caixa divulga uma referência de mercado de até 30%) e o prazo escolhido (até 35 anos, o teto oficial da Caixa), aplicando a fórmula padrão da Tabela Price, que é o sistema exibido como referência principal no resultado. O cálculo acontece inteiramente no seu navegador e não considera seguros, tarifas, Taxa Referencial, sua idade ou dívidas existentes, que podem alterar o valor efetivamente aprovado." }
+  },
+  {
+   "@type": "Question",
+   "name": "Por que o resultado mostra a Tabela Price e não o SAC?",
+   "acceptedAnswer": { "@type": "Answer", "text": "A Apartamentando usa a Tabela Price (parcela constante) como referência principal no resultado, por ser o sistema de amortização mais utilizado na sua operação comercial com o Minha Casa Minha Vida. O motor de cálculo do SAC (amortização constante, com parcela inicial mais alta e decrescente ao longo do tempo) é preservado e fica disponível num detalhe expansível dentro do resultado, junto com uma explicação das diferenças entre os dois sistemas. A disponibilidade de cada sistema no seu contrato depende da modalidade de crédito e do agente financeiro." }
   }
  ]
 }
@@ -124,7 +134,7 @@ header.site { background:var(--navy); color:var(--on-navy); }
 .brand { display:flex; align-items:center; gap:8px; font-family:'Fraunces',serif; font-weight:600; font-size:20px; text-decoration:none; color:var(--on-navy); white-space:nowrap; }
 .brand img { height:28px; width:auto; }
 .back { font-size:14px; font-weight:600; color:var(--gold); text-decoration:none; white-space:nowrap; }
-.breadcrumb { font-size:13px; color:var(--ink-soft); margin:18px 0 0; }
+.breadcrumb { font-size:13px; color:var(--on-navy-soft); margin:0 0 14px; }
 .breadcrumb a { text-decoration:underline; }
 .hero-sub { background:linear-gradient(160deg,var(--navy),var(--navy-2)); color:var(--on-navy); padding:30px 0 38px; }
 .hero-sub .eyebrow { color:var(--gold); font-size:13px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
@@ -148,7 +158,7 @@ ul.check li::before { content:""; position:absolute; left:0; top:8px; width:7px;
 .related { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
 .related a { display:inline-flex; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:9px 16px; font-size:14px; font-weight:600; text-decoration:none; color:var(--ink); }
 .related a:hover { background:var(--surface-2); }
-.cta-band { background:linear-gradient(160deg,var(--navy),var(--navy-2)); color:var(--on-navy); border-radius:20px; padding:clamp(22px,4vw,32px); margin:34px 0; display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; }
+.cta-band { background:linear-gradient(160deg,var(--navy),var(--navy-2)); color:var(--on-navy); border-radius:20px; padding:clamp(22px,4vw,32px); margin:34px auto; display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; }
 .cta-band h2 { color:var(--on-navy); font-size:21px; max-width:28ch; }
 .cta-band p { color:var(--on-navy-soft); margin:6px 0 0; font-size:14.5px; }
 .cta-actions { display:flex; gap:10px; flex-wrap:wrap; }
@@ -182,6 +192,23 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 .radio-row label { display:flex; align-items:center; gap:7px; font-weight:500; font-size:14.5px; color:var(--ink); margin:0; }
 .radio-row input { width:19px; height:19px; accent-color:var(--orange); margin:0; }
 #form-simulador .btn-cta { width:100%; justify-content:center; padding:14px 22px; font-size:15.5px; }
+#form-simulador details.params-adicionais { margin:4px 0 20px; }
+#form-simulador details.params-adicionais summary { font-size:14.5px; }
+#form-simulador details.params-adicionais .a { margin-top:12px; }
+#form-simulador details.params-adicionais .campo:last-child { margin-bottom:0; }
+.resultado-sub-h4 { margin:0 0 6px; font-size:14px; font-weight:700; }
+.estimativa-cenario { background:var(--surface-2); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+.estimativa-cenario h4 { margin:0 0 8px; font-size:14px; font-weight:700; }
+.estimativa-price-destaque { font-family:'IBM Plex Mono',monospace; font-size:24px; font-weight:700; color:var(--ink); }
+.badge-vigente { display:inline-block; background:var(--gold); color:var(--navy); font-size:11px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; border-radius:999px; padding:2px 9px; vertical-align:middle; }
+.sac-detalhe { margin:14px 0; }
+.sac-detalhe summary { font-size:14.5px; }
+.potencial-compra-box { border:1.5px solid var(--orange); border-radius:14px; padding:16px 18px; margin:16px 0; background:var(--surface-2); }
+.potencial-compra-box h3 { margin-top:0; }
+.potencial-compra-valor { font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:700; margin:6px 0; }
+.fatores-nao-considerados { font-size:13px; color:var(--ink-soft); }
+.fatores-nao-considerados ul { padding-left:18px; margin:6px 0 0; }
+.fatores-nao-considerados li { margin-bottom:4px; }
 #resultado { margin-top:28px; }
 #resultado[hidden] { display:none; }
 .resultado-card { border:1.5px solid var(--gold); }
@@ -216,13 +243,12 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 </div></header>
 
 <main id="conteudo">
-<nav class="wrap breadcrumb" aria-label="Trilha de navegação"><a href="/">Início</a> › <a href="/minha-casa-minha-vida/como-funciona/">Minha Casa Minha Vida</a> › <span aria-current="page">Simulador</span></nav>
-
 <div class="hero-sub"><div class="wrap">
+<nav class="breadcrumb" aria-label="Trilha de navegação"><a href="/">Início</a> › <a href="/minha-casa-minha-vida/como-funciona/">Minha Casa Minha Vida</a> › <span aria-current="page">Simulador</span></nav>
 <div class="eyebrow">Simulador gratuito · Sem cadastro</div>
 <h1>Descubra sua faixa no Minha Casa Minha Vida em segundos</h1>
 <p>Informe renda, FGTS e entrada e veja, na hora, sua faixa de renda, a possibilidade de subsídio e de uso do FGTS — sem informar nome, telefone ou CPF. O cálculo acontece no seu navegador; nenhum dado financeiro é enviado para nós ou para terceiros.</p>
-<div class="hero-badges"><span>Sem cadastro</span><span>Dados processados no seu navegador</span><span>Regras atuais e 2027</span></div>
+<div class="hero-badges"><span>Sem cadastro</span><span>Dados processados no seu navegador</span><span>Regras atuais e 2027</span><span>Estimativa de financiamento (SAC e Price)</span></div>
 </div></div>
 
 <div class="wrap">
@@ -277,6 +303,35 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 </select>
 </div>
 
+<details class="faq params-adicionais">
+<summary>Parâmetros adicionais da estimativa de financiamento<span class="plus" aria-hidden="true">+</span></summary>
+<div class="a">
+<div class="campo">
+<label for="pct-comprometimento">Percentual da renda comprometido com a prestação</label>
+<select id="pct-comprometimento" name="pct-comprometimento">
+<option value="10">10%</option>
+<option value="15">15%</option>
+<option value="20">20%</option>
+<option value="25" selected>25% (padrão conservador da Apartamentando)</option>
+<option value="30">30% (referência de mercado, até este limite)</option>
+</select>
+<p class="ajuda">25% é uma hipótese conservadora e ajustável adotada pela Apartamentando — não é uma regra do banco ou do programa. A Caixa Econômica Federal divulga uma referência de mercado de até 30% da renda familiar bruta mensal comprometida com a prestação.</p>
+</div>
+<div class="campo">
+<label for="prazo-anos">Prazo do financiamento</label>
+<select id="prazo-anos" name="prazo-anos">
+<option value="10">10 anos</option>
+<option value="15">15 anos</option>
+<option value="20">20 anos</option>
+<option value="25">25 anos</option>
+<option value="30">30 anos</option>
+<option value="35" selected>35 anos (prazo máximo oficial da Caixa)</option>
+</select>
+<p class="ajuda">O prazo efetivamente disponível depende também da sua idade e da política de crédito do banco — isso não é calculado aqui.</p>
+</div>
+</div>
+</details>
+
 <button type="button" id="btn-simular" class="btn btn-cta">Simular agora</button>
 </div>
 
@@ -287,17 +342,19 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 
 <section>
 <h2>Como funciona o simulador</h2>
-<p>O simulador usa uma base de regras própria da Apartamentando, atualizada manualmente a partir de fontes oficiais (Caixa Econômica Federal, Ministério das Cidades e legislação vigente), separando o que vale até 3 de janeiro de 2027 do que passa a valer a partir de 4 de janeiro de 2027. Ele identifica sua faixa de renda e indica, de forma geral, a possibilidade de subsídio e de uso do FGTS — mas não calcula valor de subsídio, taxa de parcela, capacidade de financiamento ou aprovação de crédito, porque esses números só existem depois da análise de crédito feita pela instituição financeira.</p>
+<p>O simulador usa uma base de regras própria da Apartamentando, atualizada manualmente a partir de fontes oficiais (Caixa Econômica Federal, Ministério das Cidades e legislação vigente). A transição das regras de 3 para 4 de janeiro de 2027 (horário de Brasília) é aplicada automaticamente pelo simulador, sem depender de uma atualização manual nesse dia. Ele identifica sua faixa de renda e indica, de forma geral, a possibilidade de subsídio e de uso do FGTS, e apresenta também uma <strong>estimativa matemática indicativa</strong> da sua capacidade de financiamento pela Tabela Price — o sistema de amortização mais utilizado na operação comercial da Apartamentando com o MCMV —, calculada a partir do seu orçamento mensal, da taxa de juros vigente da sua faixa e do prazo escolhido. O motor de cálculo do SAC (amortização constante) é preservado e explicado, com seus valores, num detalhe técnico expansível dentro do resultado. Essa estimativa usa hipóteses explícitas e ajustáveis (por padrão, 25% da renda comprometida com a prestação, por até 35 anos) e não considera seguros, tarifas, Taxa Referencial (TR), idade ou dívidas existentes. Ela <strong>não é</strong> valor de subsídio, parcela final, aprovação de crédito ou proposta — esses números só existem depois da análise de crédito feita pela instituição financeira, que pode aprovar valor diferente do estimado aqui.</p>
 <p>Veja o guia completo com todas as faixas, tetos de imóvel e juros em <a href="/minha-casa-minha-vida/regras-2027/">Minha Casa Minha Vida 2027</a>, o detalhamento do <a href="/minha-casa-minha-vida/subsidio/">subsídio</a> e das <a href="/minha-casa-minha-vida/fgts-e-documentacao/">regras de uso do FGTS</a>.</p>
 </section>
 
 <section>
 <h2>Perguntas frequentes</h2>
-<details class="faq"><summary>O simulador garante aprovação de crédito ou valor de subsídio?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Não. O simulador mostra apenas em qual faixa de renda do Minha Casa Minha Vida sua família provavelmente se enquadra e indica, de forma qualitativa, a possibilidade de subsídio e de uso do FGTS. O valor exato de subsídio, a taxa final e a aprovação de crédito dependem da análise feita pela Caixa Econômica Federal ou pelo agente financeiro responsável.</p></details>
+<details class="faq"><summary>O simulador garante aprovação de crédito, valor de subsídio ou o valor de financiamento mostrado?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Não. O simulador mostra em qual faixa de renda do Minha Casa Minha Vida sua família provavelmente se enquadra, indica de forma qualitativa a possibilidade de subsídio e de uso do FGTS, e apresenta a capacidade matemática de financiamento estimada pela Tabela Price — com o motor de cálculo do SAC preservado e explicado à parte —, calculada a partir de hipóteses explícitas (como 25% da renda comprometida com a prestação, ajustável, e o prazo escolhido). Essa estimativa não considera seguros, tarifas, Taxa Referencial, idade ou dívidas existentes. O valor exato de subsídio, a parcela final, a taxa efetivamente aplicada e a aprovação de crédito dependem sempre da análise feita pela Caixa Econômica Federal ou pelo agente financeiro responsável, que pode aprovar um valor diferente do estimado aqui.</p></details>
 <details class="faq"><summary>Os dados que eu informo no simulador são enviados para algum lugar?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Não. Nesta primeira versão, o cálculo acontece inteiramente no seu navegador. Renda, saldo de FGTS e valor de entrada não são enviados ao Google Tag Manager, Google Analytics, Meta Pixel ou Google Ads, não são armazenados automaticamente em nenhum servidor, e você decide se quer compartilhar o resumo da sua simulação pelo WhatsApp.</p></details>
 <details class="faq"><summary>Não sei meu saldo de FGTS. Posso simular mesmo assim?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Sim. Há uma opção "Não sei" para o campo de FGTS — o simulador mostra sua faixa de renda e as possibilidades gerais de uso do FGTS normalmente, e você pode confirmar o saldo exato depois, na Caixa ou no extrato do FGTS.</p></details>
-<details class="faq"><summary>O resultado já considera as regras que começam a valer em janeiro de 2027?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Sim, quando aplicável. O simulador mostra as condições vigentes até 3 de janeiro de 2027 e, separadamente, as que passam a valer a partir de 4 de janeiro de 2027, conforme a Resolução CCFGTS nº 1.171/2026. As faixas de renda e o valor do subsídio não mudam nessa resolução — veja o guia completo em Minha Casa Minha Vida 2027.</p></details>
+<details class="faq"><summary>O resultado já considera as regras que começam a valer em janeiro de 2027?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Sim. O simulador aplica automaticamente, a partir de 4 de janeiro de 2027 (horário de Brasília), as regras que passam a valer nessa data, conforme a Resolução CCFGTS nº 1.171/2026 — sem depender de nenhuma atualização manual nesse dia. Antes dessa data, o resultado (incluindo a estimativa de financiamento) usa as regras vigentes até 3 de janeiro de 2027. As faixas de renda e o valor do subsídio não mudam nessa resolução — veja o guia completo em Minha Casa Minha Vida 2027.</p></details>
 <details class="faq"><summary>Preciso me cadastrar ou informar meus dados pessoais para ver o resultado?<span class="plus" aria-hidden="true">+</span></summary><p class="a">Não. O simulador não pede nome, telefone, CPF ou qualquer cadastro para mostrar o resultado preliminar. Esses dados só são solicitados se você decidir falar com a Apartamentando pelo WhatsApp ou agendar um atendimento presencial.</p></details>
+<details class="faq"><summary>Como o simulador calcula a estimativa de financiamento?<span class="plus" aria-hidden="true">+</span></summary><p class="a">A estimativa usa a taxa de juros oficial vigente da sua faixa de renda (aplicada automaticamente conforme a data, inclusive após a transição de 4 de janeiro de 2027), um percentual da sua renda considerado disponível para a prestação (25% por padrão, ajustável entre 10% e 30% nos parâmetros adicionais — uma hipótese conservadora da Apartamentando, não uma regra do banco; a Caixa divulga uma referência de mercado de até 30%) e o prazo escolhido (até 35 anos, o teto oficial da Caixa), aplicando a fórmula padrão da Tabela Price, que é o sistema exibido como referência principal no resultado. O cálculo acontece inteiramente no seu navegador e não considera seguros, tarifas, Taxa Referencial, sua idade ou dívidas existentes, que podem alterar o valor efetivamente aprovado.</p></details>
+<details class="faq"><summary>Por que o resultado mostra a Tabela Price e não o SAC?<span class="plus" aria-hidden="true">+</span></summary><p class="a">A Apartamentando usa a Tabela Price (parcela constante) como referência principal no resultado, por ser o sistema de amortização mais utilizado na sua operação comercial com o Minha Casa Minha Vida. O motor de cálculo do SAC (amortização constante, com parcela inicial mais alta e decrescente ao longo do tempo) é preservado e fica disponível num detalhe expansível dentro do resultado, junto com uma explicação das diferenças entre os dois sistemas. A disponibilidade de cada sistema no seu contrato depende da modalidade de crédito e do agente financeiro.</p></details>
 </section>
 
 <div class="related"><a href="/minha-casa-minha-vida/regras-2027/">Minha Casa Minha Vida 2027</a>
@@ -371,6 +428,8 @@ var fgtsValorWrap = document.getElementById('fgts-valor-wrap');
 var fgtsValorInput = document.getElementById('fgts-valor');
 var entradaInput = document.getElementById('entrada');
 var regiaoSelect = document.getElementById('regiao');
+var pctComprometimentoSelect = document.getElementById('pct-comprometimento');
+var prazoAnosSelect = document.getElementById('prazo-anos');
 var simuladorIniciado = false;
 
 var REGIOES_LABEL = {
@@ -443,7 +502,18 @@ function validarFormulario(){
   var regiaoId = regiaoSelect.value;
   if (!regiaoId) { ok = false; regiaoSelect.classList.add('erro'); } else { regiaoSelect.classList.remove('erro'); }
 
-  return ok ? { rendaCentavos: rendaC, fgtsStatus: fgtsStatus, fgtsCentavos: fgtsC, entradaCentavos: entradaC, regiaoId: regiaoId } : null;
+  var percentualComprometimento = parseInt(pctComprometimentoSelect.value, 10);
+  var prazoAnos = parseInt(prazoAnosSelect.value, 10);
+
+  return ok ? {
+    rendaCentavos: rendaC,
+    fgtsStatus: fgtsStatus,
+    fgtsCentavos: fgtsC,
+    entradaCentavos: entradaC,
+    regiaoId: regiaoId,
+    percentualComprometimento: percentualComprometimento,
+    prazoAnos: prazoAnos
+  } : null;
 }
 
 function fmt(c){ return window.ApartamentandoSimulador.formatCentavosBRL(c); }
@@ -451,7 +521,8 @@ function fmt(c){ return window.ApartamentandoSimulador.formatCentavosBRL(c); }
 function jurosIguais(a, b){
   return (a.max === b.max) && (a.cotista === b.cotista) && (a.nao_cotista === b.nao_cotista);
 }
-function renderJuros(faixaResultado){
+var BADGE_VIGENTE = ' <span class="badge-vigente">vigente agora</span>';
+function renderJuros(faixaResultado, regimeVigente){
   if (!faixaResultado.juros) {
     return '<p>Não há, nas fontes oficiais consultadas, uma taxa de juros publicada especificamente para esta faixa — ela é confirmada apenas na análise de crédito.</p>';
   }
@@ -461,8 +532,8 @@ function renderJuros(faixaResultado){
     html += '<p>' + jurosTexto(j.atual, j.unidade) + '. Nenhuma mudança foi anunciada para esta faixa a partir de 04/01/2027.</p>';
   } else {
     html += '<div class="resultado-grid">';
-    html += '<div class="resultado-item"><h4>Até 03/01/2027</h4><p>' + jurosTexto(j.atual, j.unidade) + '</p></div>';
-    html += '<div class="resultado-item"><h4>A partir de 04/01/2027</h4><p>' + jurosTexto(j.futura, j.unidade) + '</p></div>';
+    html += '<div class="resultado-item"><h4>Até 03/01/2027' + (regimeVigente === 'atual' ? BADGE_VIGENTE : '') + '</h4><p>' + jurosTexto(j.atual, j.unidade) + '</p></div>';
+    html += '<div class="resultado-item"><h4>A partir de 04/01/2027' + (regimeVigente === 'futura' ? BADGE_VIGENTE : '') + '</h4><p>' + jurosTexto(j.futura, j.unidade) + '</p></div>';
     html += '</div>';
   }
   return html;
@@ -476,6 +547,89 @@ function jurosTexto(obj, unidade){
 }
 
 var DISCLAIMER_RESULTADO = '<p class="note" style="margin-top:0;"><strong>Resultado preliminar e não vinculante.</strong> Não é aprovação de crédito, nem confirmação definitiva de elegibilidade ou enquadramento — isso só é confirmado na análise de crédito feita pela instituição financeira.</p>';
+
+var LABEL_CENARIO = { cotista: 'Cotista do FGTS (3+ anos de contribuição)', nao_cotista: 'Não cotista do FGTS', max: 'Teto de taxa desta faixa' };
+
+function fmtPct(v){ return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; }
+
+function calcularEstimativa(f, entrada){
+  if (!f.juros || !f.jurosVigente) return null;
+  return window.ApartamentandoSimulador.estimarCapacidadeFinanciamento({
+    rendaCentavos: entrada.rendaCentavos,
+    percentualComprometimento: entrada.percentualComprometimento,
+    prazoAnos: entrada.prazoAnos,
+    jurosAtual: f.jurosVigente
+  });
+}
+
+function calcularPotencialCompra(estimativa, entrada){
+  if (!estimativa) return null;
+  var cenariosKeys = Object.keys(estimativa.cenarios);
+  var principaisPrice = cenariosKeys.map(function(chave){ return estimativa.cenarios[chave].price.principalEstimadoCentavos; });
+  if (principaisPrice.length === 0) return null;
+  var fgtsParaSoma = (entrada.fgtsStatus === 'informado' && entrada.fgtsCentavos > 0) ? entrada.fgtsCentavos : 0;
+  var minPrice = Math.min.apply(null, principaisPrice);
+  var maxPrice = Math.max.apply(null, principaisPrice);
+  return {
+    min: minPrice + entrada.entradaCentavos + fgtsParaSoma,
+    max: maxPrice + entrada.entradaCentavos + fgtsParaSoma,
+    fgtsIncluido: fgtsParaSoma > 0
+  };
+}
+
+var AVISO_IMPORTANTE_ESTIMATIVA = '<p class="note" style="margin-top:12px;"><strong>Importante:</strong> o valor de financiamento apresentado é uma estimativa. O valor efetivamente aprovado poderá variar conforme sua idade, condição de cotista do FGTS, renda comprovada, empréstimos, financiamentos ativos, outros compromissos financeiros e análise de crédito da instituição financeira.</p>';
+
+function renderEstimativaFinanciamento(f, entrada, estimativa){
+  if (!f.juros || !f.jurosVigente) {
+    return '<h3>Capacidade matemática de financiamento</h3><p>Não é possível calcular uma estimativa de financiamento para esta faixa sem uma taxa de juros de referência vigente nas fontes oficiais consultadas.</p>';
+  }
+  if (!estimativa) {
+    return '<h3>Capacidade matemática de financiamento</h3><p>Não foi possível calcular a estimativa com os dados informados.</p>';
+  }
+
+  var html = '<h3>Orçamento mensal simulado</h3>';
+  html += '<p>Com ' + entrada.percentualComprometimento + '% da renda informada (' + fmt(entrada.rendaCentavos) + ') comprometido com a prestação, o orçamento mensal considerado nesta estimativa é de <strong>' + fmt(estimativa.orcamentoMensalCentavos) + '</strong> por mês, durante ' + entrada.prazoAnos + ' anos (' + estimativa.prazoMeses + ' meses). ' +
+    '25% é a hipótese conservadora padrão da Apartamentando, ajustável nos parâmetros adicionais — não é uma regra do banco; a Caixa Econômica Federal divulga uma referência de mercado de até 30% da renda familiar bruta mensal comprometida com a prestação.</p>';
+
+  html += '<h3>Capacidade matemática de financiamento (Tabela Price)</h3>';
+  html += '<p class="ajuda" style="margin-top:-6px;">Estimativa indicativa, calculada no seu navegador a partir do orçamento mensal acima, da taxa de juros ' + (f.juros && jurosIguais(f.juros.atual, f.juros.futura) ? 'desta faixa' : 'vigente agora') + ' e do prazo escolhido. A Tabela Price (parcela constante) é usada como referência principal, por ser o sistema mais utilizado na operação comercial da Apartamentando com o MCMV.</p>';
+
+  var cenariosKeys = Object.keys(estimativa.cenarios);
+  cenariosKeys.forEach(function(chave){
+    var c = estimativa.cenarios[chave];
+    if (!c) return;
+    html += '<div class="estimativa-cenario"><h4>' + LABEL_CENARIO[chave] + ' — ' + fmtPct(c.taxaAnualPercentual) + ' ao ano</h4>';
+    html += '<div class="estimativa-price-destaque">' + fmt(c.price.principalEstimadoCentavos) + '</div>';
+    html += '</div>';
+  });
+
+  html += AVISO_IMPORTANTE_ESTIMATIVA;
+
+  html += '<details class="faq sac-detalhe"><summary>Ver também a estimativa pelo SAC (amortização constante)<span class="plus" aria-hidden="true">+</span></summary><div class="a">';
+  html += '<p>No SAC, a parcela começa mais alta e cai ao longo do financiamento; na Tabela Price, a parcela é constante. Para o mesmo orçamento mensal, o valor financiável estimado pelo SAC costuma ser menor do que pela Tabela Price, porque é a primeira parcela do SAC — a mais alta de toda a série — que precisa caber no seu orçamento. A disponibilidade de cada sistema depende da modalidade de crédito e do agente financeiro; nem todo contrato oferece os dois.</p>';
+  cenariosKeys.forEach(function(chave){
+    var c = estimativa.cenarios[chave];
+    if (!c) return;
+    html += '<p style="margin:6px 0;">' + LABEL_CENARIO[chave] + ': SAC (1ª parcela, a mais alta da série) ≈ <strong>' + fmt(c.sac.principalEstimadoCentavos) + '</strong></p>';
+  });
+  html += '</div></details>';
+
+  html += '<h3>FGTS e entrada informados</h3><p>FGTS: ' + (entrada.fgtsStatus === 'nao_sei' ? 'não informado (você marcou "não sei")' : fmt(entrada.fgtsCentavos)) + ' · Entrada: ' + fmt(entrada.entradaCentavos) + '.</p>';
+
+  var potencial = calcularPotencialCompra(estimativa, entrada);
+  if (potencial) {
+    html += '<div class="potencial-compra-box"><h3>Potencial de compra indicativo (sem subsídio)</h3>';
+    html += '<div class="potencial-compra-valor">' + (potencial.min === potencial.max ? fmt(potencial.min) : (fmt(potencial.min) + ' a ' + fmt(potencial.max))) + '</div>';
+    html += '<p style="margin-bottom:0;">Soma da capacidade matemática de financiamento pela Tabela Price' + (cenariosKeys.length > 1 ? ' (faixa entre cotista e não cotista do FGTS)' : '') + ' + entrada informada' + (potencial.fgtsIncluido ? ' + saldo de FGTS informado' : '') + '. <strong>Não inclui subsídio</strong>, porque o subsídio não é garantido nem tem valor exato calculável aqui — ver seção "Subsídio federal" acima. Como a cota máxima de financiamento costuma ser de até 90% do valor do imóvel, pode ser necessária uma entrada maior do que a diferença entre o valor do imóvel desejado e o financiamento estimado acima.</p></div>';
+  }
+
+  html += '<p class="note">' +
+    '<strong>O que esta estimativa NÃO considera:</strong> seguros obrigatórios (DFI e MIP), tarifas bancárias e de cartório, Taxa Referencial (TR) sobre o saldo devedor, sua idade e o prazo efetivamente disponível, dívidas existentes, a cota máxima de financiamento do imóvel (até 90%, conforme a modalidade) e o resultado final da análise de crédito — que é sempre soberana e pode aprovar um valor diferente deste, para mais ou para menos. ' +
+    '<strong>Esta estimativa não é uma proposta de crédito, aprovação ou limite de financiamento efetivamente liberado, e não garante a disponibilidade da Tabela Price em todo contrato.</strong>' +
+    '</p>';
+
+  return html;
+}
 var WA_BASE = 'https://wa.me/5511961409964?text=';
 var MSG_WHATSAPP_GENERICA = 'Olá, fiz uma simulação no site da Apartamentando e quero falar sobre o Minha Casa Minha Vida.';
 
@@ -507,12 +661,15 @@ function renderResultado(resultado, entrada){
   html += '<div class="resultado-item"><h4>Subsídio federal</h4><p>' + (f.subsidio.elegivel
       ? ('Possível, dentro do teto de ' + fmt(resultado.subsidioRegiao.sp_e_demais.max_valor * 100) + ' para São Paulo. ' + f.subsidio.observacao)
       : f.subsidio.observacao) + '</p></div>';
-  html += '<div class="resultado-item"><h4>Teto de imóvel considerado</h4><p>Até ' + fmt(f.tetoImovel.atual_centavos) + ' (até 03/01/2027) · ' + fmt(f.tetoImovel.futura_centavos) + ' (a partir de 04/01/2027). ' + (f.tetoImovel.observacao || '') + '</p></div>';
+  html += '<div class="resultado-item"><h4>Teto de imóvel considerado</h4><p>Até ' + fmt(f.tetoImovel.atual_centavos) + ' (até 03/01/2027' + (resultado.regimeVigente === 'atual' ? ', vigente agora' : '') + ') · ' + fmt(f.tetoImovel.futura_centavos) + ' (a partir de 04/01/2027' + (resultado.regimeVigente === 'futura' ? ', vigente agora' : '') + '). ' + (f.tetoImovel.observacao || '') + '</p></div>';
   html += '</div>';
 
-  html += '<h3>Juros de referência (taxa nominal ao mutuário)</h3>' + renderJuros(f);
+  html += '<h3>Juros de referência (taxa nominal ao mutuário)</h3>' + renderJuros(f, resultado.regimeVigente);
 
-  html += '<h3>Uso do FGTS</h3>';
+  var estimativaParaResumo = calcularEstimativa(f, entrada);
+  html += renderEstimativaFinanciamento(f, entrada, estimativaParaResumo);
+
+  html += '<h3>Uso do FGTS (regras gerais)</h3>';
   if (entrada.fgtsStatus === 'nao_sei') {
     html += '<p>Você marcou que ainda não sabe o saldo — sem problema. Em geral, o FGTS pode ser usado de três formas no Minha Casa Minha Vida (como fonte de recursos do próprio programa, pelo FGTS Futuro, ou com o saldo já disponível na sua conta vinculada, para entrada ou amortização). A elegibilidade exata de cada uma é confirmada na análise de crédito.</p>';
   } else if (entrada.fgtsCentavos === 0) {
@@ -537,7 +694,7 @@ function renderResultado(resultado, entrada){
     html += '<p><a href="' + regiaoLink + '" style="font-weight:600;text-decoration:underline;">Ver opções de imóveis MCMV na ' + REGIOES_LABEL[entrada.regiaoId] + ' →</a></p>';
   }
 
-  html += renderResumoCopiavel(f, entrada);
+  html += renderResumoCopiavel(f, entrada, estimativaParaResumo);
   html += renderCtaPadrao();
 
   resultadoEl.innerHTML = html;
@@ -578,7 +735,7 @@ function renderResultado(resultado, entrada){
   dispararConclusao();
 }
 
-function renderResumoCopiavel(f, entrada){
+function renderResumoCopiavel(f, entrada, estimativa){
   var linhas = [
     'Resumo da minha simulação no site da Apartamentando:',
     '- Faixa: ' + f.nome,
@@ -586,8 +743,16 @@ function renderResumoCopiavel(f, entrada){
     '- FGTS: ' + (entrada.fgtsStatus === 'nao_sei' ? 'não sei o saldo' : fmt(entrada.fgtsCentavos)),
     '- Entrada disponível: ' + fmt(entrada.entradaCentavos),
     '- Região de interesse: ' + REGIOES_LABEL[entrada.regiaoId]
-  ].join('\n');
-  return '<div class="resumo-box"><label><input type="checkbox" id="chk-ver-resumo"> <span>Quero ver um resumo da minha simulação (renda, FGTS e entrada) para decidir se envio pelo WhatsApp. Isso não altera a mensagem do botão acima — o resumo só vai para o WhatsApp se você mesmo colar.</span></label>' +
+  ];
+  if (estimativa) {
+    linhas.push('- Parâmetros da estimativa: ' + entrada.percentualComprometimento + '% da renda, ' + entrada.prazoAnos + ' anos');
+    var potencial = calcularPotencialCompra(estimativa, entrada);
+    if (potencial) {
+      linhas.push('- Potencial de compra indicativo (sem subsídio): ' + (potencial.min === potencial.max ? fmt(potencial.min) : (fmt(potencial.min) + ' a ' + fmt(potencial.max))));
+    }
+  }
+  linhas = linhas.join('\n');
+  return '<div class="resumo-box"><label><input type="checkbox" id="chk-ver-resumo"> <span>Quero ver um resumo da minha simulação (renda, FGTS, entrada e estimativa de financiamento) para decidir se envio pelo WhatsApp. Isso não altera a mensagem do botão acima — o resumo só vai para o WhatsApp se você mesmo colar.</span></label>' +
     '<p class="resumo-texto" id="resumo-texto-conteudo" hidden>' + linhas + '</p>' +
     '<button type="button" class="btn btn-ghost on-paper" id="btn-copiar-resumo" hidden style="margin-top:8px;">Copiar resumo</button>' +
     '<p class="ajuda" id="resumo-copiar-feedback" role="status" hidden style="margin-top:6px;"></p>' +
