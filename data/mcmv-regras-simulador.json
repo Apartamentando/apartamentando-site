@@ -1,13 +1,14 @@
 {
   "schema_versao": "1.0.0",
   "ultima_revisao": "2026-12-31",
-  "nota_metodologica": "Regras consolidadas a partir das páginas já publicadas do Guia Minha Casa Minha Vida da Apartamentando (Como funciona, Subsídio, FGTS e documentação, Minha Casa Minha Vida 2027), cada uma já revisada e sourced com fontes oficiais. Nenhum valor de subsídio individual, taxa de parcela, capacidade de financiamento ou aprovação de crédito é calculado aqui — apenas enquadramento por faixa de renda e indicação qualitativa de possibilidades, conforme a documentação oficial vigente. Onde não existe metodologia pública verificável para estimar um valor (ex.: juros exatos das Faixas 1 e 2, valor exato do subsídio dentro do teto), nenhum número é apresentado.",
+  "nota_metodologica": "Regras consolidadas a partir das páginas já publicadas do Guia Minha Casa Minha Vida da Apartamentando (Como funciona, Subsídio, FGTS e documentação, Minha Casa Minha Vida 2027), cada uma já revisada e sourced com fontes oficiais. Nenhum valor de subsídio individual, taxa de parcela, capacidade de financiamento ou aprovação de crédito é calculado aqui — apenas enquadramento por faixa de renda e indicação qualitativa de possibilidades, conforme a documentação oficial vigente. As taxas de juros nominais das Faixas 1 e 2 vêm da tabela oficial do Ministério das Cidades (página mcmv-fgts), por subfaixa de renda, região (Sudeste/São Paulo) e condição de cotista do FGTS, reconfirmada em 31/12/2026 e cruzada com fonte secundária independente (Tenda) sem divergência. Onde ainda não existe metodologia pública verificável para estimar um valor (ex.: valor exato do subsídio dentro do teto, valor de parcela), nenhum número é apresentado.",
   "fontes": [
-    { "titulo": "Ministério das Cidades — Minha Casa, Minha Vida (linha financiada / FGTS)", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts", "consultado_em": "2026-12-28" },
+    { "titulo": "Ministério das Cidades — Minha Casa, Minha Vida (linha financiada / FGTS) — tabela oficial de taxas de juros por faixa, região e condição de cotista", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts", "consultado_em": "2026-12-31" },
+    { "titulo": "Tenda — Taxa de juros no Minha Casa, Minha Vida (fonte secundária, usada para cruzar/validar a tabela oficial do Ministério das Cidades)", "url": "https://www.tenda.com/blog/minha-casa-minha-vida/entenda-a-taxa-de-juros-do-minha-casa-minha-vida", "consultado_em": "2026-12-31" },
     { "titulo": "Ministério das Cidades — base jurídica do programa", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/secretaria-nacional-de-habitacao/programa-minha-casa-minha-vida", "consultado_em": "2026-12-28" },
     { "titulo": "Lei nº 14.620/2023 (Planalto)", "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14620.htm", "consultado_em": "2026-12-28" },
     { "titulo": "Portaria MCID nº 333/2026 — faixas urbanas e limite de renda vigentes", "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/portarias/2026/PORTARIAMCIDN333DE30DEMARODE2026.pdf", "consultado_em": "2026-12-28" },
-    { "titulo": "Resolução CCFGTS nº 1.171, de 17 de dezembro de 2026 (Diário Oficial da União)", "url": "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448", "consultado_em": "2026-12-28" },
+    { "titulo": "Resolução CCFGTS nº 1.171, de 17 de dezembro de 2026 (Diário Oficial da União) — acesso direto bloqueado por robots.txt no fetch automatizado; conteúdo cruzado com espelho secundário (Atlas Público) sem divergência", "url": "https://www.in.gov.br/en/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448", "consultado_em": "2026-12-31" },
     { "titulo": "Ministério das Cidades — anúncio oficial das novas regras de juros e tetos (17/12/2026)", "url": "https://www.gov.br/cidades/pt-br/assuntos/noticias-1/noticia-mcid-n-2469", "consultado_em": "2026-12-31" },
     { "titulo": "Caixa Econômica Federal — Aquisição de Imóvel Novo", "url": "https://www.caixa.gov.br/voce/habitacao/financiamento/aquisicao-imovel-novo/Paginas/default.aspx", "consultado_em": "2026-12-28" },
     { "titulo": "Caixa Econômica Federal — Utilização do FGTS", "url": "https://www.caixa.gov.br/voce/habitacao/Paginas/utilizacao-fgts.aspx", "consultado_em": "2026-12-28" },
@@ -39,7 +40,30 @@
         "elegivel": true,
         "observacao": "Quanto menor a renda dentro da faixa, maior tende a ser o valor do subsídio, dentro do teto regional. O valor exato só é confirmado na análise de crédito."
       },
-      "juros": null,
+      "juros": {
+        "unidade": "% ao ano (taxa nominal ao mutuário, região Sudeste/SP)",
+        "observacao": "Nenhuma mudança para 04/01/2027 foi anunciada para a Faixa 1 na Resolução CCFGTS nº 1.171/2026 (que altera apenas subfaixas da Faixa 3 e da Classe Média) — por isso 'futura' repete 'atual' aqui, sem presumir redução ou alta.",
+        "subfaixas": [
+          {
+            "renda_min_centavos": 0,
+            "renda_max_centavos": 216000,
+            "atual": { "cotista": 4.25, "nao_cotista": 4.75 },
+            "futura": { "cotista": 4.25, "nao_cotista": 4.75 }
+          },
+          {
+            "renda_min_centavos": 216001,
+            "renda_max_centavos": 285000,
+            "atual": { "cotista": 4.50, "nao_cotista": 5.00 },
+            "futura": { "cotista": 4.50, "nao_cotista": 5.00 }
+          },
+          {
+            "renda_min_centavos": 285001,
+            "renda_max_centavos": 320000,
+            "atual": { "cotista": 4.75, "nao_cotista": 5.25 },
+            "futura": { "cotista": 4.75, "nao_cotista": 5.25 }
+          }
+        ]
+      },
       "teto_imovel": {
         "atual_centavos": 27500000,
         "futura_centavos": 29000000,
@@ -55,7 +79,30 @@
         "elegivel": true,
         "observacao": "Quanto menor a renda dentro da faixa, maior tende a ser o valor do subsídio, dentro do teto regional. O valor exato só é confirmado na análise de crédito."
       },
-      "juros": null,
+      "juros": {
+        "unidade": "% ao ano (taxa nominal ao mutuário, região Sudeste/SP)",
+        "observacao": "Nenhuma mudança para 04/01/2027 foi anunciada para a Faixa 2 na Resolução CCFGTS nº 1.171/2026 (que altera apenas subfaixas da Faixa 3 e da Classe Média) — por isso 'futura' repete 'atual' aqui, sem presumir redução ou alta.",
+        "subfaixas": [
+          {
+            "renda_min_centavos": 320001,
+            "renda_max_centavos": 350000,
+            "atual": { "cotista": 5.00, "nao_cotista": 5.50 },
+            "futura": { "cotista": 5.00, "nao_cotista": 5.50 }
+          },
+          {
+            "renda_min_centavos": 350001,
+            "renda_max_centavos": 400000,
+            "atual": { "cotista": 5.50, "nao_cotista": 6.00 },
+            "futura": { "cotista": 5.50, "nao_cotista": 6.00 }
+          },
+          {
+            "renda_min_centavos": 400001,
+            "renda_max_centavos": 500000,
+            "atual": { "cotista": 6.50, "nao_cotista": 7.00 },
+            "futura": { "cotista": 6.50, "nao_cotista": 7.00 }
+          }
+        ]
+      },
       "teto_imovel": {
         "atual_centavos": 27500000,
         "futura_centavos": 29000000,
