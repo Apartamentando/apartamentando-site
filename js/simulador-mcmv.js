@@ -22,46 +22,86 @@
 
   /* ===================== Parsing e formatação de moeda (BRL) ===================== */
 
+  // Acima disso, consideramos o valor fora da capacidade segura de
+  // processamento desta simulação (bem acima de qualquer cenário real de
+  // financiamento habitacional) — limite deliberadamente conservador para
+  // nunca chegar perto da zona onde aritmética de ponto flutuante em JS
+  // perde precisão (Number.MAX_SAFE_INTEGER).
+  var MAX_CENTAVOS = 10000000000; // R$ 100.000.000,00
+
   /**
    * Converte uma string de input (ex.: "3.500,00", "3500", "R$ 3.500,50")
    * em um inteiro de centavos. Retorna null se a entrada não for um valor
-   * monetário válido (vazia, negativa, não numérica, etc.).
+   * monetário válido: vazia, contendo letras ou qualquer caractere que não
+   * seja dígito/ponto/vírgula (um "R$" inicial é tolerado), sinal de menos
+   * em qualquer posição, separadores de milhar/decimal mal formados/
+   * ambíguos, ou valor acima de MAX_CENTAVOS.
    */
   function parseBRLToCentavos(raw) {
     if (raw === null || raw === undefined) return null;
     var s = String(raw).trim();
     if (s === "") return null;
-    // remove tudo que não for dígito, vírgula, ponto ou sinal de menos
-    s = s.replace(/[^\d,.\-]/g, "");
-    if (s === "" || s === "-") return null;
-    var negative = s.indexOf("-") === 0;
-    s = s.replace(/-/g, "");
-    if (negative) return null; // valores financeiros não podem ser negativos nesta simulação
 
-    // Normaliza separadores: se houver vírgula, ela é o separador decimal
-    // (padrão pt-BR) e pontos são separadores de milhar.
-    var hasComma = s.indexOf(",") !== -1;
-    var hasDot = s.indexOf(".") !== -1;
-    var normalized;
-    if (hasComma) {
-      normalized = s.replace(/\./g, "").replace(",", ".");
-    } else if (hasDot) {
-      // Sem vírgula: se houver mais de um ponto, ou um ponto seguido de
-      // exatamente 3 dígitos no final (padrão de milhar, ex. "3.500"),
-      // trata como separador de milhar. Caso contrário, como decimal.
-      var dotParts = s.split(".");
-      if (dotParts.length > 2 || (dotParts.length === 2 && dotParts[1].length === 3)) {
-        normalized = s.replace(/\./g, "");
+    // Tolera um prefixo "R$" (com ou sem espaço), mas rejeita qualquer
+    // outra letra, símbolo ou sinal (inclusive "-") em qualquer posição.
+    s = s.replace(/^R\$\s*/i, "").trim();
+    if (s === "") return null;
+    if (!/^[0-9.,]+$/.test(s)) return null;
+
+    var integerPart, decimalDigits;
+    var commaCount = (s.match(/,/g) || []).length;
+    var dotCount = (s.match(/\./g) || []).length;
+
+    if (commaCount > 1) return null; // mais de uma vírgula: formato inválido
+
+    if (commaCount === 1) {
+      var partsComma = s.split(",");
+      integerPart = partsComma[0];
+      decimalDigits = partsComma[1];
+      if (!/^\d{1,2}$/.test(decimalDigits)) return null;
+      if (integerPart === "") return null;
+      if (dotCount > 0) {
+        // pontos antes da vírgula só são válidos como separador de milhar,
+        // em grupos de exatamente 3 dígitos (ex.: "1.234.567,00")
+        if (!/^\d{1,3}(\.\d{3})*$/.test(integerPart)) return null;
+        integerPart = integerPart.replace(/\./g, "");
       } else {
-        normalized = s;
+        if (!/^\d+$/.test(integerPart)) return null;
+      }
+    } else if (dotCount === 0) {
+      integerPart = s;
+      decimalDigits = "00";
+      if (!/^\d+$/.test(integerPart)) return null;
+    } else if (dotCount === 1) {
+      // Um único ponto, sem vírgula: ambíguo entre separador de milhar
+      // (ex.: "3.500" = R$ 3.500,00) e separador decimal (ex.: "3.5" ou
+      // "3.50" = R$ 3,50). Resolvemos pela contagem de dígitos depois do
+      // ponto: exatamente 3 dígitos é milhar; 1 ou 2 dígitos é decimal.
+      var dotParts = s.split(".");
+      if (dotParts[1].length === 3 && /^\d{1,3}$/.test(dotParts[0])) {
+        integerPart = dotParts[0] + dotParts[1];
+        decimalDigits = "00";
+      } else if (dotParts[1].length >= 1 && dotParts[1].length <= 2 && /^\d+$/.test(dotParts[0])) {
+        integerPart = dotParts[0];
+        decimalDigits = dotParts[1].length === 1 ? dotParts[1] + "0" : dotParts[1];
+      } else {
+        return null;
       }
     } else {
-      normalized = s;
+      // Múltiplos pontos sem vírgula: só é válido como separador de milhar
+      // bem formado (grupos de exatamente 3 dígitos).
+      if (!/^\d{1,3}(\.\d{3})*$/.test(s)) return null;
+      integerPart = s.replace(/\./g, "");
+      decimalDigits = "00";
     }
 
-    if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
-    var value = Math.round(parseFloat(normalized) * 100);
-    if (!isFinite(value) || value < 0) return null;
+    if (integerPart === "" || !/^\d+$/.test(integerPart)) return null;
+    if (integerPart.length > 13) return null; // claramente acima da capacidade segura
+    if (decimalDigits.length === 1) decimalDigits = decimalDigits + "0"; // "5" -> 50 centavos
+
+    var value = parseInt(integerPart, 10) * 100 + parseInt(decimalDigits, 10);
+    if (!isFinite(value) || !Number.isSafeInteger(value) || value < 0) return null;
+    if (value > MAX_CENTAVOS) return null;
     return value;
   }
 
@@ -172,6 +212,7 @@
   }
 
   global.ApartamentandoSimulador = {
+    MAX_CENTAVOS: MAX_CENTAVOS,
     parseBRLToCentavos: parseBRLToCentavos,
     formatCentavosBRL: formatCentavosBRL,
     encontrarFaixa: encontrarFaixa,
