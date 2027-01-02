@@ -246,8 +246,12 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J ·
 function getOrigem(){
 try{
 var p = new URLSearchParams(location.search), src = p.get('utm_source');
+/* Fase J Rodada 3 (item 1): GCLID adiado - sem politica de consentimento aprovada,
+   preserva-se apenas a codificacao automatica nativa do Google Ads (auto-tagging).
+   Item 2: utm_content e utm_term adicionados (parametros configurados no Google Ads). */
 if (src) {
-var o = [src, p.get('utm_medium'), p.get('utm_campaign')].filter(Boolean).join(' / ');
+var partes = [src, p.get('utm_medium'), p.get('utm_campaign'), p.get('utm_content'), p.get('utm_term')].filter(Boolean);
+var o = partes.join(' / ');
 sessionStorage.setItem('apto_origem', o);
 return o;
 }

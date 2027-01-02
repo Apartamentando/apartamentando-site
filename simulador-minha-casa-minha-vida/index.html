@@ -366,7 +366,7 @@ input[type=text]:invalid, input.erro { border-color:#C0392B; }
 <div class="cta-band wrap">
 <div><h2>Prefere falar direto com um corretor?</h2><p>Fale no WhatsApp ou agende um atendimento presencial, sem compromisso.</p></div>
 <div class="cta-actions">
-<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pelo%20Simulador%20Minha%20Casa%20Minha%20Vida%20e%20quero%20falar%20sobre%20minha%20simula%C3%A7%C3%A3o." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+<a class="btn btn-cta" href="https://wa.me/5511961409964?text=Ol%C3%A1%2C%20vim%20pelo%20Simulador%20Minha%20Casa%20Minha%20Vida%20e%20quero%20saber%20mais." data-wa-sim onclick="if(window.fbq){fbq('track','Lead');}if(window.gtag){gtag('event','conversion',{'send_to':'AW-18561878069/N1lmCPfiiLQdELWQ_5JF'});}" target="_blank" rel="noopener">Falar no WhatsApp</a>
 <a class="btn btn-ghost on-paper" href="/agendamento/">Agendar visita</a>
 </div>
 </div>
@@ -389,8 +389,12 @@ Apartamentando — Imobiliária, CRECI-J 053.066-J ·
 function getOrigem(){
 try{
 var p = new URLSearchParams(location.search), src = p.get('utm_source');
+/* Fase J Rodada 3 (item 1): GCLID adiado - sem politica de consentimento aprovada,
+   preserva-se apenas a codificacao automatica nativa do Google Ads (auto-tagging).
+   Item 2: utm_content e utm_term adicionados (parametros configurados no Google Ads). */
 if (src) {
-var o = [src, p.get('utm_medium'), p.get('utm_campaign')].filter(Boolean).join(' / ');
+var partes = [src, p.get('utm_medium'), p.get('utm_campaign'), p.get('utm_content'), p.get('utm_term')].filter(Boolean);
+var o = partes.join(' / ');
 sessionStorage.setItem('apto_origem', o);
 return o;
 }
@@ -414,7 +418,11 @@ var origem = window.__aptoOrigem || 'origem indisponivel';
 pushNotify('Clique no WhatsApp - Simulador MCMV', 'Alguem clicou no WhatsApp do Simulador MCMV. Origem: ' + origem);
 if (a.hasAttribute('data-wa-sim')) {
 window.dataLayer = window.dataLayer || [];
-window.dataLayer.push({ event: 'simular_whatsapp_click', origem_campanha: 'simulador-mcmv', origem_lead: origem });
+/* Fase J (auditoria Muse, 01/2027): sinaliza no dataLayer se o clique ocorreu antes ou depois de uma
+   simulacao concluida, para permitir segmentacao no GA4/GTM sem criar nem duplicar nenhuma conversao
+   do Google Ads — a mesma unica acao de conversao (AW-18561878069/N1lmCPfiiLQdELWQ_5JF) continua sendo
+   usada nos dois casos, inalterada. */
+window.dataLayer.push({ event: 'simular_whatsapp_click', origem_campanha: 'simulador-mcmv', origem_lead: origem, simulacao_concluida: !!window.__simulacaoConcluida });
 }
 }, true);
 
@@ -765,6 +773,9 @@ function dispararConclusao(){
   // (sem faixa_id, sem fgts_informado, sem regiao_id).
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: 'simulador_mcmv_conclusao' });
+  // Fase J: marca que esta sessao de pagina teve uma simulacao concluida, para que o
+  // clique subsequente no WhatsApp seja sinalizado como pos-simulacao (ver listener de clique acima).
+  window.__simulacaoConcluida = true;
 }
 
 function executarSimulacao(){
