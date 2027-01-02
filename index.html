@@ -1166,7 +1166,7 @@ Baixar lista completa no WhatsApp
 <label for="lf-msg">Mensagem (opcional)</label>
 <textarea id="lf-msg" name="Mensagem" rows="3"></textarea>
 </div>
-<button type="submit" class="btn btn-cta">Quero ser contatado</button>
+<button type="submit" id="lf-submit" class="btn btn-cta">Quero ser contatado</button>
 <p class="lf-consent">Ao enviar, você concorda com o uso dos seus dados para contato sobre o Minha Casa Minha Vida, conforme a <a href="/politica-de-privacidade.html">Política de Privacidade</a>.</p>
 <p id="lf-status" class="lf-status" role="status"></p>
 </form>
@@ -1231,10 +1231,11 @@ function getOrigem(){
 try{
 var params = new URLSearchParams(window.location.search);
 var src = params.get('utm_source');
-if (src) {
+var gclid = params.get('gclid');
+if (src || gclid) {
 var med = params.get('utm_medium') || '';
 var camp = params.get('utm_campaign') || '';
-var origem = src + (med ? ' / ' + med : '') + (camp ? ' / ' + camp : '');
+var origem = (src || '') + (med ? ' / ' + med : '') + (camp ? ' / ' + camp : '') + (gclid ? (src ? ' / ' : '') + 'gclid:' + gclid : '');
 sessionStorage.setItem('apto_origem', origem);
 return origem;
 }
@@ -1322,8 +1323,13 @@ document.addEventListener('focusout', function(e){ if (e.target.closest && e.tar
 var form = document.getElementById('lead-form');
 if (!form) return;
 var statusEl = document.getElementById('lf-status');
+var submitBtn = document.getElementById('lf-submit');
 form.addEventListener('submit', function(e){
 e.preventDefault();
+/* Fase J (item 5): trava de reentrancia - impede duplo-clique/duplo-submit de gerar
+   duas chamadas ao Web3Forms e, consequentemente, duas conversoes para o mesmo envio. */
+if (submitBtn && submitBtn.disabled) return;
+if (submitBtn) submitBtn.disabled = true;
 statusEl.textContent = 'Enviando...';
 statusEl.className = 'lf-status';
 if (origemField) { origemField.value = window.__aptoOrigem || 'origem indisponivel'; }
@@ -1333,6 +1339,7 @@ method: 'POST',
 headers: { 'Accept': 'application/json' },
 body: formData
 }).then(function(r){ return r.json(); }).then(function(data){
+if (submitBtn) submitBtn.disabled = false;
 if (data.success) {
 statusEl.textContent = 'Recebemos seus dados! Em breve entramos em contato.';
 statusEl.className = 'lf-status ok';
@@ -1345,6 +1352,7 @@ statusEl.textContent = 'Não foi possível enviar agora. Tente novamente ou fale
 statusEl.className = 'lf-status err';
 }
 }).catch(function(){
+if (submitBtn) submitBtn.disabled = false;
 statusEl.textContent = 'Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.';
 statusEl.className = 'lf-status err';
 });
