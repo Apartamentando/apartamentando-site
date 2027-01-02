@@ -11,7 +11,6 @@ um servidor real.
 import functools
 import http.server
 import json
-import re
 import threading
 from pathlib import Path
 
@@ -63,32 +62,72 @@ def browser(playwright_instance, base_url):
     b.close()
 
 
-def _default_handler(captured):
+LOCAL_HOSTS = ("127.0.0.1", "localhost")
+
+# Recursos estaticos de terceiros que nao sao rastreamento/conversao (fontes
+# do Google Fonts) - nao fazem parte da auditoria de conversoes, mas o site
+# depende deles para renderizar corretamente. Mockados com uma resposta
+# minima valida (nunca abortados, para nao gerar erro de console), e NAO
+# entram em `captured` (nao sao relevantes para as asserções de
+# conversao/tracking/privacidade desta suite).
+STATIC_ASSET_HOSTS = ("fonts.googleapis.com", "fonts.gstatic.com")
+
+
+def _universal_handler(captured):
+    """Handler unico registrado para **todas** as requisicoes do contexto
+    (item 4, Rodada 3: bloquear por padrao qualquer requisicao externa
+    desconhecida durante os testes, nao so os dominios ja catalogados).
+
+    - requisicoes para o servidor estatico local (127.0.0.1:PORT): liberadas.
+    - requisicoes de fontes (STATIC_ASSET_HOSTS): mockadas silenciosamente,
+      sem entrar em `captured` (nao sao rastreamento).
+    - requisicoes para um dos THIRD_PARTY_HOSTS conhecidos (rastreamento/
+      conversao): mockadas e registradas em `captured`.
+    - qualquer outra requisicao de rede (dominio nao catalogado, nao local,
+      nao fonte): abortada por padrao - nunca sai uma chamada real
+      desconhecida durante os testes.
+    """
     def handler(route):
         req = route.request
-        captured.append({"url": req.url, "method": req.method, "post_data": req.post_data})
-        if "web3forms.com" in req.url:
+        url = req.url
+
+        if any(h in url for h in LOCAL_HOSTS):
+            route.continue_()
+            return
+
+        if any(h in url for h in STATIC_ASSET_HOSTS):
+            route.fulfill(status=200, content_type="text/css", body="/* mocked font asset */")
+            return
+
+        captured.append({"url": url, "method": req.method, "post_data": req.post_data})
+
+        if "web3forms.com" in url:
             route.fulfill(status=200, content_type="application/json",
                            body=json.dumps({"success": True, "message": "mocked"}))
-        elif "wa.me" in req.url:
+        elif "wa.me" in url:
             # Nunca deixa o pop-up do WhatsApp carregar a pagina real, nem no
             # clique nem em qualquer redirecionamento que ela faria.
             route.fulfill(status=200, content_type="text/html", body="<html><body>mock wa.me</body></html>")
-        else:
+        elif any(h in url for h in THIRD_PARTY_HOSTS):
             route.fulfill(status=200, content_type="text/plain", body="")
+        else:
+            # Dominio desconhecido / nao catalogado: bloqueado por padrao.
+            route.abort()
     return handler
 
 
 @pytest.fixture
 def tracked_context(browser):
-    """BrowserContext com interceptacao de TODOS os dominios de terceiros (item 4),
-    incluindo pop-ups. `captured` acumula toda chamada interceptada, nesta ordem,
-    tanto de paginas quanto de pop-ups abertos a partir delas."""
+    """BrowserContext com interceptacao universal de rede (item 4, Rodada 3):
+    um unico handler cobre TODA requisicao do contexto, incluindo pop-ups
+    (por exemplo o pop-up do wa.me ao clicar num CTA de WhatsApp com
+    target="_blank"). Dominios conhecidos sao mockados; qualquer dominio
+    desconhecido e bloqueado por padrao (abort), nunca liberado por omissao.
+    `captured` acumula toda chamada de terceiro interceptada (mockada ou
+    bloqueada), nesta ordem."""
     ctx = browser.new_context()
     captured = []
-    handler = _default_handler(captured)
-    for host in THIRD_PARTY_HOSTS:
-        ctx.route(re.compile(re.escape(host)), handler)
+    ctx.route("**/*", _universal_handler(captured))
     ctx.captured = captured  # atalho para os testes lerem
     yield ctx
     ctx.close()

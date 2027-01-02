@@ -13,6 +13,7 @@ Uso:
     pip install playwright pytest && playwright install chromium
     python3 -m pytest tests/ -v
 """
+import json
 import re
 import time
 from pathlib import Path
@@ -388,6 +389,48 @@ def test_agendamento_erro_http_nao_dispara_evento(page, tracked_context):
     assert "Não foi possível" in page.inner_text("#status")
 
 
+def test_agendamento_erro_aplicacao_nao_dispara_evento(page, tracked_context):
+    """Rodada 3 (item 4): erro de aplicacao no agendamento -- HTTP 200 mas
+    success:false (ex.: chave invalida) -- distinto do erro HTTP acima."""
+    def app_error(route):
+        route.fulfill(status=200, content_type="application/json", body='{"success":false,"message":"invalid key"}')
+    page.route(re.compile(r"api\.web3forms\.com"), app_error)
+    page.goto(BASE_URL + "/agendamento/", wait_until="networkidle")
+    page.fill("#nome", "Teste Fase J")
+    page.fill("#tel", "11999999999")
+    page.fill("#interesse", "Mooca (teste Fase J)")
+    page.check("input[name='Atendimento']")
+    page.fill("#data", "2027-02-01")
+    page.select_option("#periodo", index=1)
+    page.check("input[name='Consentimento']")
+    page.click("#visit-form button[type='submit'], #visit-form button")
+    time.sleep(0.5)
+    dl = page.evaluate("window.dataLayer || []")
+    eventos = [e for e in dl if isinstance(e, dict) and e.get("event") == "agendamento_solicitado"]
+    assert eventos == []
+    assert "Não foi possível" in page.inner_text("#status")
+
+
+def test_agendamento_falha_rede_nao_dispara_evento(page, tracked_context):
+    """Rodada 3 (item 4): falha de rede no agendamento (requisicao abortada) --
+    distinta de erro HTTP e de erro de aplicacao."""
+    page.route(re.compile(r"api\.web3forms\.com"), lambda route: route.abort())
+    page.goto(BASE_URL + "/agendamento/", wait_until="networkidle")
+    page.fill("#nome", "Teste Fase J")
+    page.fill("#tel", "11999999999")
+    page.fill("#interesse", "Mooca (teste Fase J)")
+    page.check("input[name='Atendimento']")
+    page.fill("#data", "2027-02-01")
+    page.select_option("#periodo", index=1)
+    page.check("input[name='Consentimento']")
+    page.click("#visit-form button[type='submit'], #visit-form button")
+    time.sleep(0.5)
+    dl = page.evaluate("window.dataLayer || []")
+    eventos = [e for e in dl if isinstance(e, dict) and e.get("event") == "agendamento_solicitado"]
+    assert eventos == []
+    assert "Não foi possível" in page.inner_text("#status")
+
+
 def test_agendamento_duplo_clique_envia_apenas_uma_vez(page, tracked_context):
     page.goto(BASE_URL + "/agendamento/", wait_until="networkidle")
     page.fill("#nome", "Teste Fase J")
@@ -406,11 +449,47 @@ def test_agendamento_duplo_clique_envia_apenas_uma_vez(page, tracked_context):
 
 
 # ---------------------------------------------------------------------------
-# Item 6: UTM e GCLID persistem ate os formularios (campo interno "Origem"),
-# respeitando a privacidade (nunca vao para a mensagem de WhatsApp)
+# Item 6: UTM (agora incluindo utm_content e utm_term, Rodada 3 item 2)
+# persiste ate os formularios (campo interno "Origem"), respeitando a
+# privacidade (nunca vai para a mensagem de WhatsApp).
+#
+# Item 1 (Rodada 3): a captura personalizada de GCLID foi deliberadamente
+# ADIADA ate existir politica de consentimento aprovada -- preserva-se apenas
+# a codificacao automatica nativa do Google Ads (auto-tagging / Conversion
+# Linker dentro do GTM, fora deste repositorio). Os testes abaixo confirmam
+# que, mesmo com gclid na URL, nenhum codigo proprio o grava em
+# sessionStorage, dataLayer, no campo Origem do Web3Forms ou em qualquer
+# notificacao ntfy.sh.
 # ---------------------------------------------------------------------------
-def test_utm_gclid_persistem_ate_formulario_home(page, tracked_context):
-    page.goto(BASE_URL + "/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&gclid=TESTE_GCLID_123")
+def test_gclid_nunca_e_capturado_ou_persistido(page):
+    """Item 1: gclid na URL nao deve ser gravado em sessionStorage nem no
+    dataLayer -- a captura personalizada foi adiada."""
+    page.goto(BASE_URL + "/minha-casa-minha-vida/centro/?utm_source=meta&utm_medium=cpc&gclid=TESTE_GCLID_ADIADO")
+    origem_persistida = page.evaluate("sessionStorage.getItem('apto_origem')") or ""
+    assert "TESTE_GCLID_ADIADO" not in origem_persistida
+    assert "gclid" not in origem_persistida.lower()
+    dl = page.evaluate("window.dataLayer || []")
+    assert "TESTE_GCLID_ADIADO" not in json.dumps(dl, default=str)
+
+
+def test_gclid_nunca_aparece_em_notificacao_ntfy(page, tracked_context):
+    """Item 1: nem a notificacao ntfy.sh de novo lead pode conter o GCLID,
+    mesmo que ele esteja presente na URL de origem do visitante."""
+    page.goto(BASE_URL + "/?utm_source=meta&utm_medium=cpc&gclid=TESTE_GCLID_NTFY", wait_until="networkidle")
+    page.fill("#lf-nome", "Teste Fase J")
+    page.fill("#lf-tel", "11999999999")
+    tracked_context.captured.clear()
+    page.click("#lf-submit")
+    page.wait_for_function("document.getElementById('lf-status').textContent.includes('Recebemos')")
+    ntfy_calls = _ntfy_calls(tracked_context.captured)
+    assert ntfy_calls, "nenhuma notificacao ntfy.sh capturada"
+    for c in ntfy_calls:
+        assert "TESTE_GCLID_NTFY" not in (c["post_data"] or "")
+        assert "gclid" not in (c["post_data"] or "").lower()
+
+
+def test_utm_content_e_term_persistem_ate_formulario_home(page, tracked_context):
+    page.goto(BASE_URL + "/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&utm_content=anuncio-a&utm_term=mcmv")
     page.fill("#lf-nome", "Teste Fase J")
     page.fill("#lf-tel", "11999999999")
     tracked_context.captured.clear()
@@ -419,12 +498,12 @@ def test_utm_gclid_persistem_ate_formulario_home(page, tracked_context):
     web3_calls = [c for c in tracked_context.captured if "web3forms" in c["url"]]
     assert len(web3_calls) == 1
     post_data = web3_calls[0]["post_data"] or ""
-    assert "gclid%3ATESTE_GCLID_123" in post_data or "gclid:TESTE_GCLID_123" in post_data, \
-        "GCLID nao chegou ao campo Origem do formulario (multipart/urlencoded)"
+    assert "anuncio-a" in post_data
+    assert "mcmv" in post_data
 
 
-def test_utm_gclid_persistem_ate_formulario_agendamento(page, tracked_context):
-    page.goto(BASE_URL + "/agendamento/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&gclid=TESTE_GCLID_456")
+def test_utm_content_e_term_persistem_ate_formulario_agendamento(page, tracked_context):
+    page.goto(BASE_URL + "/agendamento/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&utm_content=anuncio-b&utm_term=financiamento")
     page.fill("#nome", "Teste Fase J")
     page.fill("#tel", "11999999999")
     page.fill("#interesse", "Mooca (teste Fase J)")
@@ -438,23 +517,27 @@ def test_utm_gclid_persistem_ate_formulario_agendamento(page, tracked_context):
     web3_calls = [c for c in tracked_context.captured if "web3forms" in c["url"]]
     assert len(web3_calls) == 1
     post_data = web3_calls[0]["post_data"] or ""
-    assert "gclid%3ATESTE_GCLID_456" in post_data or "gclid:TESTE_GCLID_456" in post_data
+    assert "anuncio-b" in post_data
+    assert "financiamento" in post_data
 
 
 def test_utm_persiste_entre_paginas_sem_utm_na_url(page):
-    page.goto(BASE_URL + "/minha-casa-minha-vida/centro/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&gclid=TESTE_GCLID_123")
+    page.goto(BASE_URL + "/minha-casa-minha-vida/centro/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&utm_content=anuncio-a&utm_term=mcmv")
     page.goto(BASE_URL + "/minha-casa-minha-vida/subsidio/")
     origem_persistida = page.evaluate("sessionStorage.getItem('apto_origem')")
     assert origem_persistida is not None and "meta" in origem_persistida
-    assert "gclid:TESTE_GCLID_123" in origem_persistida
+    assert "anuncio-a" in origem_persistida
+    assert "mcmv" in origem_persistida
 
 
-def test_gclid_e_utm_nunca_vazam_para_mensagem_whatsapp(page):
-    page.goto(BASE_URL + "/minha-casa-minha-vida/centro/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&gclid=TESTE_GCLID_123")
+def test_utm_nunca_vazam_para_mensagem_whatsapp(page):
+    page.goto(BASE_URL + "/minha-casa-minha-vida/centro/?utm_source=meta&utm_medium=cpc&utm_campaign=teste&utm_content=anuncio-a&utm_term=mcmv&gclid=TESTE_GCLID_123")
     page.goto(BASE_URL + "/minha-casa-minha-vida/subsidio/")
     wa_href = page.get_attribute("a[data-wa-sim]", "href") or page.get_attribute("a[href*='wa.me']", "href")
     assert "gclid" not in (wa_href or "")
     assert "utm_source" not in (wa_href or "")
+    assert "utm_content" not in (wa_href or "")
+    assert "anuncio-a" not in (wa_href or "")
     assert "TESTE_GCLID_123" not in (wa_href or "")
 
 
