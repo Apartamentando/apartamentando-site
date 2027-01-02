@@ -1231,11 +1231,15 @@ function getOrigem(){
 try{
 var params = new URLSearchParams(window.location.search);
 var src = params.get('utm_source');
-var gclid = params.get('gclid');
-if (src || gclid) {
+/* Fase J Rodada 3 (item 1): GCLID adiado - sem politica de consentimento aprovada,
+   preserva-se apenas a codificacao automatica nativa do Google Ads (auto-tagging).
+   Item 2: utm_content e utm_term adicionados (parametros configurados no Google Ads). */
+if (src) {
 var med = params.get('utm_medium') || '';
 var camp = params.get('utm_campaign') || '';
-var origem = (src || '') + (med ? ' / ' + med : '') + (camp ? ' / ' + camp : '') + (gclid ? (src ? ' / ' : '') + 'gclid:' + gclid : '');
+var cont = params.get('utm_content') || '';
+var term = params.get('utm_term') || '';
+var origem = src + (med ? ' / ' + med : '') + (camp ? ' / ' + camp : '') + (cont ? ' / ' + cont : '') + (term ? ' / ' + term : '');
 sessionStorage.setItem('apto_origem', origem);
 return origem;
 }
@@ -1338,9 +1342,13 @@ fetch('https://api.web3forms.com/submit', {
 method: 'POST',
 headers: { 'Accept': 'application/json' },
 body: formData
-}).then(function(r){ return r.json(); }).then(function(data){
+}).then(function(r){
+/* Fase J Rodada 3 (item 3): valida status HTTP e confirmacao de sucesso da aplicacao
+   antes de disparar qualquer conversao - nunca confiar so no corpo da resposta. */
+return r.json().then(function(data){ return { httpOk: r.ok, data: data }; });
+}).then(function(result){
 if (submitBtn) submitBtn.disabled = false;
-if (data.success) {
+if (result.httpOk && result.data && result.data.success) {
 statusEl.textContent = 'Recebemos seus dados! Em breve entramos em contato.';
 statusEl.className = 'lf-status ok';
 pushNotify('Novo lead no site - Apartamentando', 'Novo cadastro pelo formulário do site. Os dados estão no seu e-mail. Origem: ' + (window.__aptoOrigem || ''));
